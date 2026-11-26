@@ -82,17 +82,27 @@ export class DgRestrictionService {
     });
   }
 
-  async submit(id: string, reason: string, actor: string) {
-    if (!reason.trim()) throw new MdmError("VALIDATION", "reason is required", 400, "reason");
-    const detail = await this.repo.findById(id);
-    if (!detail) throw new MdmError("NOT_FOUND", "DG Restriction Zone was not found", 404);
-    assertPublishableSource(String(detail.sourceKind));
-    return this.transition(id, actor, reason, (current) => {
-      if (current.status !== "DRAFT") throw new MdmError("CONFLICT", "Only DRAFT rows can be submitted", 409);
-      assertPublishableSource(current.source_kind);
-      return { status: "PENDING", action: "SUBMIT" };
-    });
+ async submit(id: string, reason: string, actor: string) {
+  if (!reason.trim()) {
+    throw new MdmError("VALIDATION", "reason is required", 400, "reason");
   }
+
+  const detail = await this.repo.findById(id);
+
+  if (!detail) {
+    throw new MdmError("NOT_FOUND", "DG Restriction Zone was not found", 404);
+  }
+
+  return this.transition(id, actor, reason, (current) => {
+    if (current.status !== "DRAFT") {
+      throw new MdmError("CONFLICT", "Only DRAFT rows can be submitted", 409);
+    }
+
+    assertPublishableSource(current.source_kind);
+
+    return { status: "PENDING", action: "SUBMIT" };
+  });
+}
 
   async approve(id: string, note: string | null, actor: string) {
     const submitter = await this.repo.lastSubmitActor(id);
@@ -101,7 +111,7 @@ export class DgRestrictionService {
     }
     const detail = await this.repo.findById(id);
     if (!detail) throw new MdmError("NOT_FOUND", "DG Restriction Zone was not found", 404);
-    assertPublishableSource(String(detail.sourceKind));
+
     return this.transition(id, actor, note, (current) => {
       if (current.status !== "PENDING") throw new MdmError("CONFLICT", "Only PENDING rows can be approved", 409);
       assertPublishableSource(current.source_kind);
