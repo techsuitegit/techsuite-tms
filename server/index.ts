@@ -69,6 +69,10 @@ import { ReservationController } from "@/app/api-services/controllers/reservatio
 import { ReservationRepository } from "@/app/api-services/repositories/reservation.repository";
 import { ReservationRoutes } from "@/app/api-services/routes/reservation.routes";
 import { ReservationService } from "@/app/api-services/services/reservation.service";
+import { PlanningController } from "@/app/api-services/controllers/planning.controller";
+import { PlanningRepository } from "@/app/api-services/repositories/planning.repository";
+import { PlanningRoutes } from "@/app/api-services/routes/planning.routes";
+import { PlanningService } from "@/app/api-services/services/planning.service";
 import { TelemetryDeviceRoutes } from "@/app/api-services/routes/telemetry-device.routes";
 import { HaulierRoutes } from "@/app/api-services/routes/haulier.routes";
 import { ZoneRoutes } from "@/app/api-services/routes/zone.routes";
@@ -151,6 +155,9 @@ const rankingController = new RankingController(
   new RankingService(new RankingRepository(pool), qualificationRepository, new indexgenerater(pool)),
 );
 const reservationController = new ReservationController(new ReservationService(new ReservationRepository(pool)));
+const planningController = new PlanningController(
+  new PlanningService(new PlanningRepository(pool), new ReservationService(new ReservationRepository(pool))),
+);
 const telemetryDeviceController = new TelemetryDeviceController(
   new TelemetryDeviceService(new TelemetryDeviceRepository(pool), new indexgenerater(pool)),
 );
@@ -190,6 +197,7 @@ const routes = [
   ...new QualificationRoutes(qualificationController).register(),
   ...new RankingRoutes(rankingController).register(),
   ...new ReservationRoutes(reservationController).register(),
+  ...new PlanningRoutes(planningController).register(),
   ...new TelemetryDeviceRoutes(telemetryDeviceController).register(),
   ...new HaulierRoutes(haulierController).register(),
   ...new ZoneRoutes(zoneController).register(),
@@ -205,6 +213,7 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
   if (req.method === "GET" && url.pathname === "/health") {
     sendJson(res, 200, { ok: true, name: "tms-api" });
+    process.stdout.write(`GET /health 200\n`);
     return;
   }
   await router.dispatch(routes, req, res);

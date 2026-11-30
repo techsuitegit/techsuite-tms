@@ -63,6 +63,7 @@ async function main() {
     "branch_order_qualification.sql",
     "branch_ranking.sql",
     "branch_stock_reservation.sql",
+    "branch_delivery_plan.sql",
   ];
   const pool = createAppPool();
   try {
