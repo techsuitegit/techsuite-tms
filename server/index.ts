@@ -73,6 +73,10 @@ import { PlanningController } from "@/app/api-services/controllers/planning.cont
 import { PlanningRepository } from "@/app/api-services/repositories/planning.repository";
 import { PlanningRoutes } from "@/app/api-services/routes/planning.routes";
 import { PlanningService } from "@/app/api-services/services/planning.service";
+import { GovernanceController } from "@/app/api-services/controllers/governance.controller";
+import { GovernanceRepository } from "@/app/api-services/repositories/governance.repository";
+import { GovernanceRoutes } from "@/app/api-services/routes/governance.routes";
+import { GovernanceService } from "@/app/api-services/services/governance.service";
 import { TelemetryDeviceRoutes } from "@/app/api-services/routes/telemetry-device.routes";
 import { HaulierRoutes } from "@/app/api-services/routes/haulier.routes";
 import { ZoneRoutes } from "@/app/api-services/routes/zone.routes";
@@ -158,6 +162,7 @@ const reservationController = new ReservationController(new ReservationService(n
 const planningController = new PlanningController(
   new PlanningService(new PlanningRepository(pool), new ReservationService(new ReservationRepository(pool))),
 );
+const governanceController = new GovernanceController(new GovernanceService(new GovernanceRepository(pool)));
 const telemetryDeviceController = new TelemetryDeviceController(
   new TelemetryDeviceService(new TelemetryDeviceRepository(pool), new indexgenerater(pool)),
 );
@@ -198,6 +203,7 @@ const routes = [
   ...new RankingRoutes(rankingController).register(),
   ...new ReservationRoutes(reservationController).register(),
   ...new PlanningRoutes(planningController).register(),
+  ...new GovernanceRoutes(governanceController).register(),
   ...new TelemetryDeviceRoutes(telemetryDeviceController).register(),
   ...new HaulierRoutes(haulierController).register(),
   ...new ZoneRoutes(zoneController).register(),
