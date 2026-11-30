@@ -3,6 +3,7 @@ import { Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { DEFAULT_APP_THEME } from "@/app/shared/config/app-themes";
 import { ThemeSync } from "@/app/ui/layout/theme-sync";
+import { AuthHydration } from "@/app/ui/modules/auth/auth-hydration";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -31,6 +32,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-app-screen" suppressHydrationWarning>
         <ThemeSync />
+        <AuthHydration />
         {children}
       </body>
     </html>
