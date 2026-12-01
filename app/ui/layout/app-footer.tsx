@@ -8,7 +8,7 @@ type AppFooterProps = {
 
 function FooterSeparator() {
   return (
-    <span className="px-1.5 font-semibold text-[var(--chrome-muted)]" aria-hidden>
+    <span className="px-1.6 font-semibold text-[var(--chrome-muted)]" aria-hidden>
       •
     </span>
   );
