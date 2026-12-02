@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsLeft, ChevronDown, Database, LayoutDashboard, LogOut, MapPin, MoreVertical } from "lucide-react";
+import { ChevronsLeft, ChevronDown, Database, LayoutDashboard, LogOut, MapPin, MoreVertical, Truck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -18,6 +18,7 @@ const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
   Dashboard: LayoutDashboard,
   MapPointers: MapPin,
   Masters: Database,
+  Tms: Truck,
 };
 
 function submenuKeyForPath(pathname: string): string | null {
