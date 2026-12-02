@@ -4,6 +4,7 @@ export class MdmError extends Error {
     message: string,
     readonly status = 400,
     readonly field?: string,
+    readonly extras?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "MdmError";
@@ -15,8 +16,11 @@ export class MdmError extends Error {
   }
 
   toJson() {
-    return this.field
-      ? { code: this.errorCode, message: this.message, field: this.field }
-      : { code: this.errorCode, message: this.message };
+    return {
+      code: this.errorCode,
+      message: this.message,
+      ...(this.field ? { field: this.field } : {}),
+      ...(this.extras ?? {}),
+    };
   }
 }

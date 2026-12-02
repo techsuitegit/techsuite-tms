@@ -1,0 +1,1238 @@
+{
+  "info": {
+    "_postman_id": "c4e1a0d2-m05-4b11-9a20-tms-plan",
+    "name": "TMS — M05 Delivery Planning",
+    "description": "M05 Delivery Planning — Node port **3001**, No UI.\n\nAnswers: **which stops go on which vehicle, in which order, leaving which terminal?**\n\nThe pool is M03 rank order. Auto-plan does not move locked or manually placed stops, and it does not touch a confirmed route. A scenario fork reserves nothing. Confirming a **live** route calls M04. Cancel releases that trip. A statutory breach is `422 STATUTORY_BLOCK` and names the rule. There is no force parameter.\n\n## Setup\n1. `npm run api:sql` then restart `npm run api`.\n2. Set `login` / `password`.\n3. Have at least one QUALIFIED bulk order (Order Intake + M02). M03 rank is used when a ranking run exists; otherwise the pool is qualified orders by due date.\n4. Run the folders in order. Port **3001**, not 3000. No trailing slash.\n\n## Saved by scripts\n`token`, `planId`, `planVersionNo`, `routeId`, `routeVersionNo`, `spareRouteId`, `orderId`, `vehicleId`, `driverId`, `scenarioId`, `discardScenarioId`, `clustersJson`\n\nOpening the same `planDate` twice returns 409 `LIVE_PLAN_EXISTS`. The list request before open reuses the plan that is already there.\n\n`enviroment` spelling on login is intentional.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "token", "value": "" },
+    { "key": "login", "value": "your.email@company.com" },
+    { "key": "password", "value": "" },
+    { "key": "producttype", "value": "TMS" },
+    { "key": "enviroment", "value": "DEV" },
+    { "key": "planDate", "value": "2026-11-30" },
+    { "key": "planId", "value": "" },
+    { "key": "planVersionNo", "value": "1" },
+    { "key": "routeId", "value": "" },
+    { "key": "routeVersionNo", "value": "1" },
+    { "key": "spareRouteId", "value": "" },
+    { "key": "spareRouteVersionNo", "value": "1" },
+    { "key": "orderId", "value": "" },
+    { "key": "orderVersionNo", "value": "1" },
+    { "key": "vehicleId", "value": "" },
+    { "key": "driverId", "value": "" },
+    { "key": "scenarioId", "value": "" },
+    { "key": "discardScenarioId", "value": "" },
+    { "key": "clustersJson", "value": "[]" },
+    { "key": "terminalId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Login",
+      "item": [
+        {
+          "name": "00 Health",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('health ok', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.ok).to.eql(true);",
+                "  pm.expect(body.name).to.eql('tms-api');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "200 `{ ok: true, name: \"tms-api\" }`."
+          }
+        },
+        {
+          "name": "01 Login — get accessToken",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('login returns token', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const json = pm.response.json();",
+                "  const token = json.accessToken || json.access_token || json.token;",
+                "  pm.expect(token).to.be.a('string').and.not.empty;",
+                "  pm.collectionVariables.set('token', token);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"producttype\": \"{{producttype}}\",\n  \"enviroment\": \"{{enviroment}}\",\n  \"login\": \"{{login}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/jwt/login",
+            "description": "Saves `{{token}}`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Policy",
+      "item": [
+        {
+          "name": "10 GET policy in force",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('illustrative policy', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.code).to.eql('PLAN-DEFAULT');",
+                "  pm.expect(body.fillTargetPct).to.be.above(0.9);",
+                "  pm.expect(body.tripsPerShift).to.eql(2);",
+                "  pm.expect(body.resolvedVersionId).to.be.a('string');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/planning/policy",
+            "description": "Seeded policy PPLC00001. Speed 26, fill 0.92, stop cap 9, two trips, turnaround 45 min. Figures are placeholders."
+          }
+        },
+        {
+          "name": "11 GET policy asOf",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('asOf resolves', function () {",
+                "  pm.response.to.have.status(200);",
+                "  pm.expect(pm.response.json().resolvedVersionId).to.eql('PPLC00001');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/planning/policy?asOf={{planDate}}"
+          }
+        },
+        {
+          "name": "12 GET policy — bad asOf",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('400 ASOF_INVALID', function () {",
+                "  pm.response.to.have.status(400);",
+                "  pm.expect(pm.response.json().code).to.eql('ASOF_INVALID');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/planning/policy?asOf=yesterday"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Open the day",
+      "item": [
+        {
+          "name": "20 GET plans for the date",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('list', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const items = pm.response.json().items || [];",
+                "  const live = items.find(function (row) { return row.kind === 'LIVE' && row.status === 'OPEN'; });",
+                "  if (live) {",
+                "    pm.collectionVariables.set('planId', live.id);",
+                "    pm.collectionVariables.set('planVersionNo', String(live.versionNo));",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/plans?planDate={{planDate}}&kind=LIVE&status=OPEN",
+            "description": "Reuses today's open live plan when one already exists."
+          }
+        },
+        {
+          "name": "21 POST open live plan",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('opened or already open', function () {",
+                "  pm.expect([200, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) {",
+                "    const body = pm.response.json();",
+                "    pm.expect(body.kind).to.eql('LIVE');",
+                "    pm.collectionVariables.set('planId', body.id);",
+                "    pm.collectionVariables.set('planVersionNo', String(body.versionNo));",
+                "    const order = (body.pool || [])[0];",
+                "    if (order) pm.collectionVariables.set('orderId', order.orderId);",
+                "  } else {",
+                "    pm.expect(pm.response.json().code).to.eql('LIVE_PLAN_EXISTS');",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-open-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planDate\": \"{{planDate}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/plans",
+            "description": "One open live plan per date. Second call is 409 LIVE_PLAN_EXISTS. Change `planDate` to open another day."
+          }
+        },
+        {
+          "name": "22 GET plan",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('board', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.id).to.eql(pm.collectionVariables.get('planId'));",
+                "  pm.expect(body.metrics).to.be.an('object');",
+                "  pm.collectionVariables.set('planVersionNo', String(body.versionNo));",
+                "  const route = (body.routes || [])[0];",
+                "  if (route) {",
+                "    pm.collectionVariables.set('routeId', route.id);",
+                "    pm.collectionVariables.set('routeVersionNo', String(route.versionNo));",
+                "    if (route.sourceTerminalId) pm.collectionVariables.set('terminalId', route.sourceTerminalId);",
+                "    const stop = (route.stops || [])[0];",
+                "    if (stop) pm.collectionVariables.set('orderId', stop.orderId);",
+                "  }",
+                "  const pooled = (body.pool || [])[0];",
+                "  if (pooled) pm.collectionVariables.set('orderId', pooled.orderId);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}",
+            "description": "Plan, routes, unassigned pool, and the ten plan measures. Saves `routeId` and `orderId` when they exist."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Routes",
+      "item": [
+        {
+          "name": "30 POST create route",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('draft route', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.status).to.eql('DRAFT');",
+                "  pm.expect(body.isEditable).to.eql(true);",
+                "  pm.collectionVariables.set('routeId', body.id);",
+                "  pm.collectionVariables.set('routeVersionNo', String(body.versionNo));",
+                "  if (body.sourceTerminalId) pm.collectionVariables.set('terminalId', body.sourceTerminalId);",
+                "  const stop = (body.stops || [])[0];",
+                "  if (stop) pm.collectionVariables.set('orderId', stop.orderId);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-route-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"{{planId}}\",\n  \"orderIds\": [\"{{orderId}}\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes",
+            "description": "Empty `orderIds` still creates a draft route. A placed order on the live plan becomes ROUTED. Omit `orderIds` or clear `orderId` if the pool is empty — an unknown id is skipped."
+          }
+        },
+        {
+          "name": "31 GET route",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('route dto', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.id).to.eql(pm.collectionVariables.get('routeId'));",
+                "  pm.expect(body.metrics).to.have.property('km');",
+                "  pm.expect(body.violations).to.be.an('array');",
+                "  pm.collectionVariables.set('routeVersionNo', String(body.versionNo));",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}"
+          }
+        },
+        {
+          "name": "32 PATCH route name and departure",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('renamed', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.name).to.eql('Route Morning');",
+                "  pm.collectionVariables.set('routeVersionNo', String(body.versionNo));",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Route Morning\",\n  \"colour\": \"#2563eb\",\n  \"plannedDeparture\": \"{{planDate}}T06:00:00.000Z\",\n  \"versionNo\": {{routeVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}",
+            "description": "409 STALE_VERSION when `versionNo` is behind. 409 ROUTE_DISPATCHED after dispatch (M07, not this module)."
+          }
+        },
+        {
+          "name": "33 GET vehicle options",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('scored vehicles', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const options = pm.response.json().options || [];",
+                "  pm.expect(options).to.be.an('array');",
+                "  const open = options.find(function (row) { return !row.blocked; }) || options[0];",
+                "  if (open) pm.collectionVariables.set('vehicleId', open.vehicleId);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/vehicle-options",
+            "description": "Every published vehicle, with the statutory reason when it cannot take this route. Saves the first unblocked `vehicleId`."
+          }
+        },
+        {
+          "name": "34 POST allocate vehicle",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('vehicle set or named block', function () {",
+                "  pm.expect([200, 422, 409]).to.include(pm.response.code);",
+                "  const body = pm.response.json();",
+                "  if (pm.response.code === 200) {",
+                "    pm.expect(body.vehicleId).to.eql(pm.collectionVariables.get('vehicleId'));",
+                "    pm.collectionVariables.set('routeVersionNo', String(body.versionNo));",
+                "  } else if (pm.response.code === 422) {",
+                "    pm.expect(body.code).to.eql('STATUTORY_BLOCK');",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"versionNo\": {{routeVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/vehicle",
+            "description": "422 STATUTORY_BLOCK names R-DG, R-GVW, or R-DOC. 409 VEHICLE_TAKEN when that vehicle already has this trip number on the plan."
+          }
+        },
+        {
+          "name": "35 GET driver options",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('scored drivers', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const options = pm.response.json().options || [];",
+                "  const open = options.find(function (row) { return !row.blocked; }) || options[0];",
+                "  if (open) pm.collectionVariables.set('driverId', open.driverId);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/driver-options",
+            "description": "Saves the first driver who is not blocked for hazard endorsement or an expired licence."
+          }
+        },
+        {
+          "name": "36 POST allocate driver",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('driver set or named block', function () {",
+                "  pm.expect([200, 422, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) {",
+                "    pm.collectionVariables.set('routeVersionNo', String(pm.response.json().versionNo));",
+                "  } else if (pm.response.code === 422) {",
+                "    pm.expect(pm.response.json().code).to.eql('STATUTORY_BLOCK');",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverId\": \"{{driverId}}\",\n  \"versionNo\": {{routeVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/driver",
+            "description": "409 DRIVER_TAKEN when that driver already has this trip number."
+          }
+        },
+        {
+          "name": "37 GET timeline",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('load and return', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const rows = pm.response.json().rows || [];",
+                "  pm.expect(rows.length).to.be.above(0);",
+                "  pm.expect(rows[0].kind).to.eql('load');",
+                "  pm.expect(rows[rows.length - 1].kind).to.eql('return');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/timeline",
+            "description": "Gantry load, each stop, then the return to the terminal. Early is recorded and is not a violation. Late raises commercial R-WIN."
+          }
+        },
+        {
+          "name": "38 POST create spare route",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('spare draft', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.collectionVariables.set('spareRouteId', body.id);",
+                "  pm.collectionVariables.set('spareRouteVersionNo', String(body.versionNo));",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-spare-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"{{planId}}\",\n  \"orderIds\": []\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes",
+            "description": "An empty draft used only so the next request can delete a route without removing the working one."
+          }
+        },
+        {
+          "name": "39 DELETE spare draft route",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('stops returned to the pool', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.collectionVariables.set('planVersionNo', String(body.versionNo));",
+                "  const gone = (body.routes || []).some(function (row) {",
+                "    return row.id === pm.collectionVariables.get('spareRouteId');",
+                "  });",
+                "  pm.expect(gone).to.eql(false);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"versionNo\": {{spareRouteVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{spareRouteId}}",
+            "description": "Draft only. 409 ROUTE_NOT_DRAFT for a confirmed route. Orders that are no longer on the live plan go back to OPEN."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Moves",
+      "item": [
+        {
+          "name": "40 GET plan — refresh version",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('fresh version', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.collectionVariables.set('planVersionNo', String(body.versionNo));",
+                "  const route = (body.routes || []).find(function (row) { return row.id === pm.collectionVariables.get('routeId'); }) || (body.routes || [])[0];",
+                "  if (route) {",
+                "    pm.collectionVariables.set('routeId', route.id);",
+                "    pm.collectionVariables.set('routeVersionNo', String(route.versionNo));",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}"
+          }
+        },
+        {
+          "name": "41 POST preview move",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('preview writes nothing', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body).to.have.property('blocked');",
+                "  pm.expect(body).to.have.property('warnings');",
+                "  pm.expect(body).to.have.property('deltaKm');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderIds\": [\"{{orderId}}\"],\n  \"targetRouteId\": \"{{routeId}}\",\n  \"targetSeq\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/moves/preview",
+            "description": "Read-only. `blocked` is the first statutory rule, or null. Commercial breaches are in `warnings` and do not stop the drop. A dispatched target returns blocked LIFECYCLE."
+          }
+        },
+        {
+          "name": "42 POST commit move",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('moved or statutory refusal', function () {",
+                "  pm.expect([200, 422, 409]).to.include(pm.response.code);",
+                "  const body = pm.response.json();",
+                "  if (pm.response.code === 200) {",
+                "    pm.collectionVariables.set('planVersionNo', String(body.versionNo));",
+                "    pm.expect(body.routes).to.be.an('array');",
+                "  } else if (pm.response.code === 422) {",
+                "    pm.expect(body.code).to.eql('STATUTORY_BLOCK');",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-move-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"{{planId}}\",\n  \"planVersionNo\": {{planVersionNo}},\n  \"orderIds\": [\"{{orderId}}\"],\n  \"targetRouteId\": \"{{routeId}}\",\n  \"targetSeq\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/moves",
+            "description": "One endpoint for every move. `targetSeq` null uses best insertion. The stop is marked manually placed. Replay of the same Idempotency-Key returns the plan and does not move it again. 400 when the header is missing."
+          }
+        },
+        {
+          "name": "43 POST return stop to the pool",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('pool drop is not refused for capacity', function () {",
+                "  pm.expect([200, 404]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) {",
+                "    pm.collectionVariables.set('planVersionNo', String(pm.response.json().versionNo));",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-pool-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"{{planId}}\",\n  \"planVersionNo\": {{planVersionNo}},\n  \"orderIds\": [\"{{orderId}}\"],\n  \"toPool\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/moves",
+            "description": "Returning a stop is never a statutory block. Run 40 again first if `planVersionNo` is stale (409 STALE_VERSION)."
+          }
+        },
+        {
+          "name": "44 POST sequence route",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('2-opt', function () {",
+                "  pm.expect([200, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) {",
+                "    pm.collectionVariables.set('routeVersionNo', String(pm.response.json().versionNo));",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"versionNo\": {{routeVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/sequence",
+            "description": "Reorders one route. A locked stop keeps its place. The result is never longer than the sequence it started from."
+          }
+        },
+        {
+          "name": "45 POST split route",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('split or nothing to split', function () {",
+                "  pm.expect([200, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) {",
+                "    pm.collectionVariables.set('planVersionNo', String(pm.response.json().versionNo));",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"versionNo\": {{routeVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/split",
+            "description": "Splits the route in half. This is not an order split. A route with one stop is unchanged. Refresh `routeVersionNo` from 31 if this returns 409 STALE_VERSION."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Optimiser",
+      "item": [
+        {
+          "name": "50 POST cluster",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('deterministic groups', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const clusters = pm.response.json().clusters || [];",
+                "  pm.expect(clusters).to.be.an('array');",
+                "  pm.collectionVariables.set('clustersJson', JSON.stringify(clusters));",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"k\": 3\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/cluster",
+            "description": "`k` is 2 to 8. 400 K_OUT_OF_RANGE outside that. The same pool returns the same groups."
+          }
+        },
+        {
+          "name": "51 POST clusters to routes",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('routes from clusters', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.collectionVariables.set('planVersionNo', String(body.versionNo));",
+                "  pm.expect(body.routes).to.be.an('array');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clusters\": {{clustersJson}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/clusters-to-routes",
+            "description": "Uses the groups saved by 50. Stops beyond the policy cap stay out. An order already on this plan is skipped by the unique (plan, order) rule — run against orders that are still in the pool."
+          }
+        },
+        {
+          "name": "52 POST optimise draft routes",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('draft routes sequenced', function () {",
+                "  pm.response.to.have.status(200);",
+                "  pm.collectionVariables.set('planVersionNo', String(pm.response.json().versionNo));",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/optimise",
+            "description": "2-opt on every DRAFT route. Confirmed routes are left alone."
+          }
+        },
+        {
+          "name": "53 POST auto-plan",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('remainder may stay in the pool', function () {",
+                "  pm.expect([200, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code !== 200) return;",
+                "  const plan = pm.response.json().plan;",
+                "  pm.expect(plan).to.be.an('object');",
+                "  pm.collectionVariables.set('planId', plan.id);",
+                "  pm.collectionVariables.set('planVersionNo', String(plan.versionNo));",
+                "  const route = (plan.routes || [])[0];",
+                "  if (route) {",
+                "    pm.collectionVariables.set('routeId', route.id);",
+                "    pm.collectionVariables.set('routeVersionNo', String(route.versionNo));",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Idempotency-Key", "value": "m05-auto-{{$guid}}" }],
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/auto-plan",
+            "description": "Two passes, fill target from the policy, seed is M03 rank. Unassigned stops stay in the pool. 409 RUN_IN_PROGRESS if another run holds the plan. Idempotency-Key is required."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Scenarios",
+      "item": [
+        {
+          "name": "60 POST fork",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('scenario copies routes and reserves nothing', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.kind).to.eql('SCENARIO');",
+                "  pm.expect(body.parentPlanId).to.eql(pm.collectionVariables.get('planId'));",
+                "  pm.collectionVariables.set('scenarioId', body.id);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-fork-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Morning alternative\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/fork",
+            "description": "Copies routes and stops onto a new plan. The live plan is unchanged. 409 NOT_LIVE_PLAN if you fork a scenario."
+          }
+        },
+        {
+          "name": "61 GET compare",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('live plus open scenarios', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const body = pm.response.json();",
+                "  pm.expect(body.base).to.eql(pm.collectionVariables.get('planId'));",
+                "  pm.expect(body.columns.length).to.be.above(0);",
+                "  pm.expect(body.columns[0]).to.have.property('km');",
+                "  pm.expect(body.columns[0]).to.have.property('atRiskUnserved');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/compare",
+            "description": "Ten measures. 409 POLICY_MISMATCH when the columns were computed under different policy versions."
+          }
+        },
+        {
+          "name": "62 GET edit log",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('append-only log', function () {",
+                "  pm.response.to.have.status(200);",
+                "  const items = pm.response.json().items || [];",
+                "  pm.expect(items.length).to.be.above(0);",
+                "  pm.expect(items[0].seq).to.be.a('number');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/edits",
+            "description": "Newest first. Undo appends a row. It does not delete the row it undoes."
+          }
+        },
+        {
+          "name": "63 POST undo",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('undo or nothing undoable', function () {",
+                "  pm.expect([200, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 409) pm.expect(pm.response.json().code).to.eql('NOT_UNDOABLE');",
+                "  if (pm.response.code === 200) pm.collectionVariables.set('planVersionNo', String(pm.response.json().versionNo));",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/undo",
+            "description": "Undoes the last move that has an inverse. Confirm, promote, and auto-plan return 409 NOT_UNDOABLE."
+          }
+        },
+        {
+          "name": "64 POST redo",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('redo or nothing to redo', function () {",
+                "  pm.expect([200, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 409) pm.expect(pm.response.json().code).to.eql('NOT_UNDOABLE');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/redo",
+            "description": "Replays the last undo. 409 NOT_UNDOABLE when the last edit was not an undo."
+          }
+        },
+        {
+          "name": "65 POST fork to discard",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('second scenario', function () {",
+                "  pm.response.to.have.status(200);",
+                "  pm.collectionVariables.set('discardScenarioId', pm.response.json().id);",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-fork-discard-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Discard me\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}/fork"
+          }
+        },
+        {
+          "name": "66 POST discard scenario",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('discarded', function () {",
+                "  pm.response.to.have.status(200);",
+                "  pm.expect(pm.response.json().status).to.eql('DISCARDED');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Tried a shorter day and kept the live plan\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{discardScenarioId}}/discard",
+            "description": "Closes the scenario. Nothing was reserved, so nothing is released. The edit log stays."
+          }
+        },
+        {
+          "name": "67 GET live plan — version for promote",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const body = pm.response.json();",
+                "if (body.versionNo) pm.collectionVariables.set('planVersionNo', String(body.versionNo));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{planId}}"
+          }
+        },
+        {
+          "name": "68 POST promote",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('promoted onto the live rows', function () {",
+                "  pm.expect([200, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) {",
+                "    const body = pm.response.json();",
+                "    pm.expect(body.kind).to.eql('LIVE');",
+                "    pm.collectionVariables.set('planVersionNo', String(body.versionNo));",
+                "  } else {",
+                "    pm.expect(['ROUTE_DISPATCHED_SINCE_FORK', 'STALE_VERSION', 'ROUTE_DISPATCHED']).to.include(pm.response.json().code);",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-promote-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"versionNo\": {{planVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/plans/{{scenarioId}}/promote",
+            "description": "`versionNo` is the **live** plan version from 67. 409 ROUTE_DISPATCHED_SINCE_FORK when a live route was dispatched after the fork. Promotion has no undo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Confirm, export, cancel",
+      "item": [
+        {
+          "name": "70 GET route — version for confirm",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  pm.collectionVariables.set('routeVersionNo', String(pm.response.json().versionNo));",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}",
+            "description": "Use a DRAFT route id. After auto-plan, `routeId` may point at a new route."
+          }
+        },
+        {
+          "name": "71 POST confirm",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('confirmed and M04 called, or a named refusal', function () {",
+                "  pm.expect([200, 422, 409, 400]).to.include(pm.response.code);",
+                "  const body = pm.response.json();",
+                "  if (pm.response.code === 200) {",
+                "    pm.expect(body.route.status).to.eql('CONFIRMED');",
+                "    pm.expect(body.reservations).to.be.an('array');",
+                "    pm.collectionVariables.set('routeVersionNo', String(body.route.versionNo));",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-confirm-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"versionNo\": {{routeVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/confirm",
+            "description": "DRAFT → CONFIRMED on a live plan only. Calls M04 reserve for the stops. 422 STATUTORY_BLOCK or NO_RACKABLE_TERMINAL rolls the route back to DRAFT. A scenario route is 409 NOT_LIVE_PLAN. Idempotency-Key is required."
+          }
+        },
+        {
+          "name": "72 GET export CSV",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('csv header', function () {",
+                "  pm.response.to.have.status(200);",
+                "  pm.expect(pm.response.text()).to.include('route,seq,order,customer,qty,uom,arrival');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ops/planning/export?planId={{planId}}",
+            "description": "One row per stop. 400 when planId is missing."
+          }
+        },
+        {
+          "name": "73 POST cancel confirmed route",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('cancelled and reservations released', function () {",
+                "  pm.expect([200, 400, 404, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) pm.expect(pm.response.json().status).to.eql('CANCELLED');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-cancel-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Planner rebuilt the day\",\n  \"versionNo\": {{routeVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/routes/{{routeId}}/cancel",
+            "description": "CONFIRMED → CANCELLED. Releases the trip in M04 with REL_TRIP_CANCELLED. There is no un-confirm. A dispatched route is 409 ROUTE_DISPATCHED. Run only when 71 confirmed this route."
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Order split",
+      "item": [
+        {
+          "name": "80 POST split an order",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('child order or split not needed', function () {",
+                "  pm.expect([200, 400, 404, 409]).to.include(pm.response.code);",
+                "  if (pm.response.code === 200) {",
+                "    const body = pm.response.json();",
+                "    pm.expect(body.childId).to.be.a('string');",
+                "    pm.expect(body.parentId).to.eql(pm.collectionVariables.get('orderId'));",
+                "  } else if (pm.response.code === 400) {",
+                "    pm.expect(['SPLIT_NOT_NEEDED', 'VALIDATION']).to.include(pm.response.json().code);",
+                "  }",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "m05-split-order-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carryQty\": 1,\n  \"reason\": \"Demand exceeds the largest tanker available today\",\n  \"versionNo\": {{orderVersionNo}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/ops/orders/{{orderId}}/split",
+            "description": "`carryQty` must be greater than 0 and less than the qualified quantity, or the response is 400 SPLIT_NOT_NEEDED. `versionNo` is the delivery order version (default 1). The child is QUALIFIED, points at `split_of_order_id`, and is not placed on a route. Reason must be at least 8 characters."
+          }
+        }
+      ]
+    }
+  ]
+}

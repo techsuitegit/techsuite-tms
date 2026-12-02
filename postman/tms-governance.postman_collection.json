@@ -1,0 +1,180 @@
+{
+  "info": {
+    "_postman_id": "g1-governance-tms-2026",
+    "name": "TMS — G1 Governance",
+    "description": "G1 Governance, Overrides and Compliance. Node port 3001. No UI.\n\nThe block registry is the only place a block is STATUTORY or COMMERCIAL. A statutory code cannot be overridden. A commercial code is raised through POST /api/v1/gov/overrides and stays PENDING_COUNTERSIGN until a different person with override.approve counter-signs it.\n\nRestart `npm run api` after `npm run api:sql`. Set login and password. A token with no permission claims can raise a commercial override but cannot counter-sign.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "token", "value": "" },
+    { "key": "login", "value": "your.email@company.com" },
+    { "key": "password", "value": "" },
+    { "key": "producttype", "value": "TMS" },
+    { "key": "enviroment", "value": "DEV" },
+    { "key": "referenceNo", "value": "" },
+    { "key": "objectRef", "value": "TN 19 BH 3376" }
+  ],
+  "item": [
+    {
+      "name": "0. Login",
+      "item": [
+        {
+          "name": "00 Health",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "01 Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const json = pm.response.json();",
+                "const token = json.accessToken || json.access_token || json.token;",
+                "pm.test('token', function () { pm.expect(token).to.be.a('string').and.not.empty; });",
+                "pm.collectionVariables.set('token', token);"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"producttype\": \"{{producttype}}\",\n  \"enviroment\": \"{{enviroment}}\",\n  \"login\": \"{{login}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/jwt/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Registry",
+      "item": [
+        {
+          "name": "10 List blocks",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const body = pm.response.json();",
+                "pm.test('nineteen blocks', function () { pm.expect(body.items.length).to.eql(19); });"
+              ]
+            }
+          }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/blocks" }
+        },
+        {
+          "name": "11 Statutory blocks",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/blocks/statutory" }
+        },
+        {
+          "name": "12 One block",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/blocks/VEHICLE_FITNESS_EXPIRED" }
+        },
+        {
+          "name": "13 Reason codes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/reason-codes?permissionCode=dispatch.override&blockCode=VEHICLE_PUC_EXPIRED" }
+        }
+      ]
+    },
+    {
+      "name": "2. Overrides",
+      "item": [
+        {
+          "name": "20 Statutory fitness is refused",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('422', function () {",
+                "  pm.response.to.have.status(422);",
+                "  pm.expect(pm.response.json().code).to.eql('STATUTORY_NO_OVERRIDE');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "g1-fitness-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blockCode\": \"VEHICLE_FITNESS_EXPIRED\",\n  \"moduleCode\": \"M06\",\n  \"objectRef\": \"TN 20 AK 5517\",\n  \"objectType\": \"VEHICLE\",\n  \"whatWasOverridden\": \"Dispatching a vehicle whose fitness certificate has expired.\",\n  \"reasonCode\": \"DSP_PUC_RENEWAL\",\n  \"grounds\": \"This must be refused before the reason is read.\",\n  \"reference\": \"FIT-1\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/gov/overrides"
+          }
+        },
+        {
+          "name": "21 Raise commercial PUC override",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const body = pm.response.json();",
+                "pm.test('pending or already active', function () {",
+                "  pm.expect([200, 202]).to.include(pm.response.code);",
+                "  pm.collectionVariables.set('referenceNo', body.override.referenceNo);",
+                "  pm.collectionVariables.set('objectRef', 'TN 19 BH 3376');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "g1-puc-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blockCode\": \"VEHICLE_PUC_EXPIRED\",\n  \"moduleCode\": \"M06\",\n  \"objectRef\": \"{{objectRef}}\",\n  \"objectType\": \"VEHICLE\",\n  \"whatWasOverridden\": \"Dispatching TN 19 BH 3376 although the pollution certificate has lapsed.\",\n  \"reasonCode\": \"DSP_PUC_RENEWAL\",\n  \"grounds\": \"Renewal receipt is in the cab and the certificate is expected today.\",\n  \"reference\": \"PUC-2026-0912\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/gov/overrides"
+          }
+        },
+        {
+          "name": "22 Get override",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/overrides/{{referenceNo}}" }
+        }
+      ]
+    },
+    {
+      "name": "3. Compliance and authority",
+      "item": [
+        {
+          "name": "30 Cockpit",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/compliance?asOfDate=2026-11-30" }
+        },
+        {
+          "name": "31 Sweep",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"asOfDate\": \"2026-11-30\" }" },
+            "url": "{{baseUrl}}/api/v1/gov/compliance/sweep"
+          }
+        },
+        {
+          "name": "32 Authority matrix",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/authority" }
+        },
+        {
+          "name": "33 Explain an object",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/gov/audit/explain/{{objectRef}}" }
+        }
+      ]
+    }
+  ]
+}
