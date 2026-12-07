@@ -77,7 +77,7 @@ create index if not exists driver_haz_endorsed_idx
   where deleted_at is null;
 
 create table if not exists branch.driver_version (
-  id          text primary key default (gen_random_uuid())::text,
+  id          text primary key,
   driver_id   text not null references branch.driver (id) on delete restrict,
   version_no  integer not null,
   snapshot    jsonb not null,
@@ -87,7 +87,7 @@ create table if not exists branch.driver_version (
 );
 
 create table if not exists branch.driver_audit (
-  id         text primary key default (gen_random_uuid())::text,
+  id         text primary key,
   driver_id  text not null references branch.driver (id) on delete restrict,
   action     text not null,
   actor      text,

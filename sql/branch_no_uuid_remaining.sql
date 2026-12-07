@@ -42,7 +42,8 @@ begin
       select 1 from information_schema.columns
       where table_schema = 'branch' and table_name = 'pricing_rule_condition' and column_name = 'id' and udt_name = 'text'
     ) then
-      alter table branch.pricing_rule_condition alter column id set default (gen_random_uuid())::text;
+      -- App assigns id via gindexmst PRCN (see branch_index_pk_no_uuid.sql).
+      alter table branch.pricing_rule_condition alter column id drop default;
     end if;
   end if;
 

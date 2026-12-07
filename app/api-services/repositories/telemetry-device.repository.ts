@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { TelemetryDeviceInput } from "../services/telemetry-device-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   d.id, d.code, d.vendor_id as "vendorId", v.code as "vendorCode", v.name as "vendorName", v.type as "vendorType",
@@ -170,10 +171,11 @@ export class TelemetryDeviceRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.telemetry_device_version (telemetry_device_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(d), $2 from branch.telemetry_device d where id=$1`,
-      [id, actor],
+      `insert into branch.telemetry_device_version (id, telemetry_device_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(d), $2 from branch.telemetry_device d where id=$1`,
+      [id, actor, versionId],
     );
   }
 
@@ -185,10 +187,11 @@ export class TelemetryDeviceRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.telemetry_device_audit (telemetry_device_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.telemetry_device_audit (id, telemetry_device_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

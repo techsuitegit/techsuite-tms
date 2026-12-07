@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { ShippingPointInput } from "../services/shipping-point-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   sp.id, sp.code, sp.name, sp.division_id as "divisionId", d.code as "divisionCode", d.name as "divisionName",
@@ -155,12 +156,13 @@ export class ShippingPointRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.shipping_point_version (shipping_point_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(sp), $2
+      `insert into branch.shipping_point_version (id, shipping_point_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(sp), $2
        from branch.shipping_point sp
        where id=$1`,
-      [id, actor],
+      [id, actor, versionId],
     );
   }
 
@@ -172,10 +174,11 @@ export class ShippingPointRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.shipping_point_audit (shipping_point_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.shipping_point_audit (id, shipping_point_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

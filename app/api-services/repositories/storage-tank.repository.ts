@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { StorageTankInput } from "../services/storage-tank-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   t.id, t.code, t.name, t.ownership,
@@ -177,18 +178,20 @@ export class StorageTankRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.storage_tank_version (storage_tank_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(t), $2 from branch.storage_tank t where id=$1`,
-      [id, actor],
+      `insert into branch.storage_tank_version (id, storage_tank_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(t), $2 from branch.storage_tank t where id=$1`,
+      [id, actor, versionId],
     );
   }
 
   async audit(client: PoolClient, id: string, action: string, actor: string, note: string | null, payload: Record<string, unknown>) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.storage_tank_audit (storage_tank_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.storage_tank_audit (id, storage_tank_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

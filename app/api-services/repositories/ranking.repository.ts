@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
+import { allocateGindexId, allocateGindexIds, BRANCH_INDEX } from "../services/allocate-gindex";
 import type {
   CustomerClassRow,
   DeliveryMode,
@@ -251,13 +252,15 @@ export class RankingRepository {
       supersedesRunId?: string | null;
     },
   ) {
+    const runId = await allocateGindexId(client, BRANCH_INDEX.RANK_RUN);
     const result = await client.query<{ id: string }>(
       `insert into branch.ranking_run (
-         trigger, triggered_by, weight_set_id, weight_set_version_no, ordering_strategy,
+         id, trigger, triggered_by, weight_set_id, weight_set_version_no, ordering_strategy,
          division_id, scope_json, supersedes_run_id, status
-       ) values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,'RUNNING')
+       ) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,'RUNNING')
        returning id`,
       [
+        runId,
         args.trigger,
         args.actor,
         args.weightSetId,
@@ -310,14 +313,17 @@ export class RankingRepository {
    */
   async insertScores(client: PoolClient, runId: string, ws: WeightSet, rows: ScoredOrder[]) {
     if (!rows.length) return;
+    const scoreIds = await allocateGindexIds(client, BRANCH_INDEX.RANK_SCORE, rows.length);
     const values: unknown[] = [];
     const placeholders: string[] = [];
     let i = 1;
-    for (const row of rows) {
+    for (let idx = 0; idx < rows.length; idx++) {
+      const row = rows[idx]!;
       const slots: string[] = [];
-      for (let n = 0; n < 27; n++) slots.push(`$${i++}`);
+      for (let n = 0; n < 28; n++) slots.push(`$${i++}`);
       placeholders.push(`(${slots.join(",")})`);
       values.push(
+        scoreIds[idx],
         runId,
         row.input.orderId,
         row.rankPosition,
@@ -350,7 +356,7 @@ export class RankingRepository {
 
     await client.query(
       `insert into branch.order_rank_score (
-         run_id, order_id, rank_position, total_score,
+         id, run_id, order_id, rank_position, total_score,
          risk_score, value_score, size_score, class_score, window_score,
          input_run_out_days, input_risk_band, input_order_value, input_qualified_qty,
          input_qty_uom_id, input_normalised_qty, input_customer_class, input_customer_segment,
@@ -390,10 +396,11 @@ export class RankingRepository {
     note: string | null,
     payload: Record<string, unknown> | null,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.delivery_order_audit (delivery_order_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [orderId, action, actor, note, payload ? JSON.stringify(payload) : null],
+      `insert into branch.delivery_order_audit (id, delivery_order_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, orderId, action, actor, note, payload ? JSON.stringify(payload) : null],
     );
   }
 

@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { TerminalInput } from "../services/terminal-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   t.id, t.code, t.name, t.ownership,
@@ -183,12 +184,13 @@ export class TerminalRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.terminal_version (terminal_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(t), $2
+      `insert into branch.terminal_version (id, terminal_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(t), $2
        from branch.terminal t
        where id=$1`,
-      [id, actor],
+      [id, actor, versionId],
     );
   }
 
@@ -200,10 +202,11 @@ export class TerminalRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.terminal_audit (terminal_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.terminal_audit (id, terminal_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

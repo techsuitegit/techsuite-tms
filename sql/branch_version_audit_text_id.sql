@@ -1,6 +1,7 @@
 -- Store version and audit row ids as text. Existing UUID values are kept as text.
--- Inserts still omit id; PostgreSQL fills gen_random_uuid()::text.
+-- PK ids are assigned by the app via gindexmst (BVER / BAUD); no gen_random_uuid default.
 -- pricing_rule_condition and legal_entity_id are converted by branch_no_uuid_remaining.sql.
+-- Defaults are dropped finally by sql/branch_index_pk_no_uuid.sql.
 
 do $$
 declare
@@ -80,7 +81,7 @@ begin
       select 1 from information_schema.columns
       where table_schema = 'branch' and table_name = tbl and column_name = 'id' and udt_name = 'text'
     ) then
-      execute format('alter table branch.%I alter column id set default (gen_random_uuid())::text', tbl);
+      execute format('alter table branch.%I alter column id drop default', tbl);
     end if;
   end loop;
 end $$;

@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { CostCentreInput } from "../services/cost-centre-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   c.id, c.code, c.name,
@@ -161,10 +162,11 @@ export class CostCentreRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.cost_centre_version (cost_centre_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(c), $2 from branch.cost_centre c where id=$1`,
-      [id, actor],
+      `insert into branch.cost_centre_version (id, cost_centre_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(c), $2 from branch.cost_centre c where id=$1`,
+      [id, actor, versionId],
     );
   }
 
@@ -176,10 +178,11 @@ export class CostCentreRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.cost_centre_audit (cost_centre_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.cost_centre_audit (id, cost_centre_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

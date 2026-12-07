@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { HaulierInput } from "../services/haulier-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   h.id, h.code, h.name, h.registration,
@@ -160,10 +161,11 @@ export class HaulierRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.haulier_version (haulier_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(h), $2 from branch.haulier h where id=$1`,
-      [id, actor],
+      `insert into branch.haulier_version (id, haulier_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(h), $2 from branch.haulier h where id=$1`,
+      [id, actor, versionId],
     );
   }
 
@@ -175,10 +177,11 @@ export class HaulierRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.haulier_audit (haulier_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.haulier_audit (id, haulier_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

@@ -65,6 +65,7 @@ async function main() {
     "branch_stock_reservation.sql",
     "branch_delivery_plan.sql",
     "branch_governance.sql",
+    "branch_index_pk_no_uuid.sql",
   ];
   const pool = createAppPool();
   try {

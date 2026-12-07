@@ -46,7 +46,7 @@ create unique index if not exists ranking_ws_code_pub_udx
   where status = 'PUBLISHED' and deleted_at is null and division_id is null;
 
 create table if not exists branch.ranking_weight_component (
-  id              text primary key default (gen_random_uuid())::text,
+  id              text primary key,
   weight_set_id   text not null references branch.ranking_weight_set (id) on delete restrict,
   component_code  text not null,
   weight_max      integer not null,
@@ -131,7 +131,7 @@ on conflict (code) do nothing;
 -- Ranking run
 -- ---------------------------------------------------------------------------
 create table if not exists branch.ranking_run (
-  id                         text primary key default (gen_random_uuid())::text,
+  id                         text primary key,
   trigger                    text not null,
   triggered_by               text,
   qualification_run_id       text,
@@ -166,7 +166,7 @@ create index if not exists ranking_run_started_idx
 -- Score ledger (append-only)
 -- ---------------------------------------------------------------------------
 create table if not exists branch.order_rank_score (
-  id                       text primary key default (gen_random_uuid())::text,
+  id                       text primary key,
   run_id                   text not null references branch.ranking_run (id) on delete restrict,
   order_id                 text not null references branch.delivery_order (id) on delete restrict,
   rank_position            integer not null,
@@ -223,5 +223,8 @@ create index if not exists ix_delivery_order_rank_pool
 insert into public.gindexmst (code, name, noprefix, nolength, lastno, padding)
 values
   ('RWS', 'Ranking Weight Set', 'RWS', 5, 1, true),
-  ('ROVR', 'Ranking Override', 'ROVR', 5, 0, true)
+  ('ROVR', 'Ranking Override', 'ROVR', 5, 0, true),
+  ('RRUN', 'Ranking Run', 'RRUN', 5, 0, true),
+  ('ORS', 'Order Rank Score', 'ORS', 5, 0, true),
+  ('RWC', 'Ranking Weight Component', 'RWC', 5, 0, true)
 on conflict (code) do nothing;

@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { DriverInput } from "../services/driver-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   d.id, d.code, d.name, d.phone,
@@ -213,10 +214,11 @@ export class DriverRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.driver_version (driver_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(d), $2 from branch.driver d where id=$1`,
-      [id, actor],
+      `insert into branch.driver_version (id, driver_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(d), $2 from branch.driver d where id=$1`,
+      [id, actor, versionId],
     );
   }
 
@@ -228,10 +230,11 @@ export class DriverRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.driver_audit (driver_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.driver_audit (id, driver_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

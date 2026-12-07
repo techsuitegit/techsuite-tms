@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { PricingProcedureInput, PricingRuleInput } from "../services/pricing-procedure-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   p.id, p.code, p.name, p.access_sequence as "accessSequence", p.active,
@@ -145,9 +146,10 @@ export class PricingProcedureRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.pricing_procedure_version (procedure_id, version_no, snapshot, recorded_by)
-       select p.id, p.version_no, jsonb_build_object(
+      `insert into branch.pricing_procedure_version (id, procedure_id, version_no, snapshot, recorded_by)
+       select $3, p.id, p.version_no, jsonb_build_object(
          'procedure', to_jsonb(p),
          'rules', coalesce((
            select jsonb_agg(jsonb_build_object(
@@ -161,15 +163,16 @@ export class PricingProcedureRepository {
          ), '[]'::jsonb)
        ), $2
        from branch.pricing_procedure p where p.id=$1`,
-      [id, actor],
+      [id, actor, versionId],
     );
   }
 
   async audit(client: PoolClient, id: string, action: string, actor: string, note: string | null, payload: Record<string, unknown>) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.pricing_procedure_audit (procedure_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.pricing_procedure_audit (id, procedure_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 
@@ -253,10 +256,11 @@ export class PricingProcedureRepository {
       );
       const ruleId = inserted.rows[0].id as string;
       for (const condition of rule.conditions) {
+        const conditionId = await allocateGindexId(client, BRANCH_INDEX.PRICING_RULE_CONDITION);
         await client.query(
-          `insert into branch.pricing_rule_condition (rule_id, variable, operator, value)
-           values ($1,$2,$3,$4)`,
-          [ruleId, condition.variable, condition.operator, condition.value],
+          `insert into branch.pricing_rule_condition (id, rule_id, variable, operator, value)
+           values ($1,$2,$3,$4,$5)`,
+          [conditionId, ruleId, condition.variable, condition.operator, condition.value],
         );
       }
     }

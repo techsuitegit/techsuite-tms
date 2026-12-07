@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { PtlThresholdInput } from "../services/ptl-threshold-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   id, code, vehicle_class as "vehicleClass", min_load_pct::float8 as "minLoadPct",
@@ -141,10 +142,11 @@ export class PtlThresholdRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.ptl_threshold_version (ptl_threshold_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(t), $2 from branch.ptl_threshold t where id=$1`,
-      [id, actor],
+      `insert into branch.ptl_threshold_version (id, ptl_threshold_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(t), $2 from branch.ptl_threshold t where id=$1`,
+      [id, actor, versionId],
     );
   }
 
@@ -156,10 +158,11 @@ export class PtlThresholdRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.ptl_threshold_audit (ptl_threshold_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.ptl_threshold_audit (id, ptl_threshold_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

@@ -29,7 +29,7 @@ export class HaulierService {
   async getById(id: string) {
     const row = await this.repo.findById(id);
     if (!row) throw new MdmError("NOT_FOUND", "Haulier was not found", 404);
-    return serializeRow(row);
+    return serializeRow(row); 
   }
 
   async create(input: HaulierInput, actor: string) {
@@ -77,7 +77,7 @@ export class HaulierService {
       if (current.status !== "PENDING") throw new MdmError("CONFLICT", "Only PENDING rows can be approved", 409);
       return { status: "PUBLISHED", action: "APPROVE" };
     });
-  }
+  }     
 
   async reject(id: string, note: string, actor: string) {
     if (!note.trim()) throw new MdmError("VALIDATION", "note is required", 400, "note");
@@ -121,7 +121,7 @@ export class HaulierService {
     }
     return { accepted, rejected };
   }
-
+  
   async exportCsv() {
     const rows = await this.repo.exportRows();
     const headers = ["code", "name", "vehicleTypes", "rateBasis", "rate", "contractStart", "contractEnd", "status"];

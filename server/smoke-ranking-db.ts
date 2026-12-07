@@ -5,6 +5,7 @@ import { RankingService } from "@/app/api-services/services/ranking.service";
 import { indexgenerater } from "@/app/api-services/services/indexgenerater";
 import { createAppPool } from "./db/pool";
 
+
 async function main() {
   const pool = createAppPool();
   try {

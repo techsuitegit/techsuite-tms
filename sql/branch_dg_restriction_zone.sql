@@ -120,7 +120,7 @@ create index if not exists ix_dg_zone_bbox
   where is_current and deleted_at is null;
 
 create table if not exists branch.dg_restriction_zone_version (
-  id                       text primary key default (gen_random_uuid())::text,
+  id                       text primary key,
   dg_restriction_zone_id   text not null references branch.dg_restriction_zone (id) on delete restrict,
   version_no               integer not null,
   snapshot                 jsonb not null,
@@ -130,7 +130,7 @@ create table if not exists branch.dg_restriction_zone_version (
 );
 
 create table if not exists branch.dg_restriction_zone_audit (
-  id                       text primary key default (gen_random_uuid())::text,
+  id                       text primary key,
   dg_restriction_zone_id   text not null references branch.dg_restriction_zone (id) on delete restrict,
   action                   text not null,
   actor                    text,

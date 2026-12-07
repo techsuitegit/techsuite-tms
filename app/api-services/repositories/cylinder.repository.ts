@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { CylinderInput } from "../services/cylinder-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   c.id, c.code, c.serial, c.rfid, c.size,
@@ -165,10 +166,11 @@ export class CylinderRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.cylinder_version (cylinder_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(c), $2 from branch.cylinder c where id=$1`,
-      [id, actor],
+      `insert into branch.cylinder_version (id, cylinder_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(c), $2 from branch.cylinder c where id=$1`,
+      [id, actor, versionId],
     );
   }
 
@@ -180,10 +182,11 @@ export class CylinderRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.cylinder_audit (cylinder_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.cylinder_audit (id, cylinder_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

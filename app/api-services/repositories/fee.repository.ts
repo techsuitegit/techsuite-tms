@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { FeeInput } from "../services/fee-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   f.id, f.code, f.name, f.fee_type as "feeType", f.charge_type as "chargeType",
@@ -128,18 +129,20 @@ export class FeeRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.fee_version (fee_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(f), $2 from branch.fee f where id=$1`,
-      [id, actor],
+      `insert into branch.fee_version (id, fee_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(f), $2 from branch.fee f where id=$1`,
+      [id, actor, versionId],
     );
   }
 
   async audit(client: PoolClient, id: string, action: string, actor: string, note: string | null, payload: Record<string, unknown>) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.fee_audit (fee_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.fee_audit (id, fee_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

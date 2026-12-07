@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 import type { GateResult, QualificationPolicy, TankReadingSnapshot } from "../services/qualification-types";
 
 const ORDER_SELECT = `
@@ -292,11 +293,12 @@ export class QualificationRepository {
     policyId: string,
     scope: Record<string, unknown> | null,
   ) {
+    const runId = await allocateGindexId(client, BRANCH_INDEX.QUAL_RUN);
     const result = await client.query(
-      `insert into branch.qualification_run (trigger, triggered_by, policy_id, scope_json, status)
-       values ($1,$2,$3,$4::jsonb,'RUNNING')
+      `insert into branch.qualification_run (id, trigger, triggered_by, policy_id, scope_json, status)
+       values ($1,$2,$3,$4,$5::jsonb,'RUNNING')
        returning id`,
-      [trigger, actor, policyId, scope ? JSON.stringify(scope) : null],
+      [runId, trigger, actor, policyId, scope ? JSON.stringify(scope) : null],
     );
     return result.rows[0].id as string;
   }
@@ -504,10 +506,11 @@ export class QualificationRepository {
     note: string | null,
     payload: Record<string, unknown> | null,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.delivery_order_audit (delivery_order_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [orderId, action, actor, note, payload ? JSON.stringify(payload) : null],
+      `insert into branch.delivery_order_audit (id, delivery_order_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, orderId, action, actor, note, payload ? JSON.stringify(payload) : null],
     );
   }
 

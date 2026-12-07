@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { ZoneInput } from "../services/zone-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   z.id, z.code, z.name, z.description,
@@ -153,10 +154,11 @@ export class ZoneRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.zone_version (zone_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(z), $2 from branch.zone z where id=$1`,
-      [id, actor],
+      `insert into branch.zone_version (id, zone_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(z), $2 from branch.zone z where id=$1`,
+      [id, actor, versionId],
     );
   }
 
@@ -168,10 +170,11 @@ export class ZoneRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.zone_audit (zone_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.zone_audit (id, zone_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

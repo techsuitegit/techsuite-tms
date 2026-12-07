@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { DgRestrictionInput, DgRestrictionKindRow, GeoJsonPolygon } from "../services/dg-restriction-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   z.id, z.code, z.name, z.kind_code as "kindCode",
@@ -338,13 +339,14 @@ export class DgRestrictionRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.dg_restriction_zone_version (dg_restriction_zone_id, version_no, snapshot, recorded_by)
-       select z.id, z.version_no,
+      `insert into branch.dg_restriction_zone_version (id, dg_restriction_zone_id, version_no, snapshot, recorded_by)
+       select $3, z.id, z.version_no,
          (to_jsonb(z) - 'geom') || jsonb_build_object('geometry', z.geom),
          $2
        from branch.dg_restriction_zone z where z.id=$1`,
-      [id, actor],
+      [id, actor, versionId],
     );
   }
 
@@ -356,10 +358,11 @@ export class DgRestrictionRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.dg_restriction_zone_audit (dg_restriction_zone_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.dg_restriction_zone_audit (id, dg_restriction_zone_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

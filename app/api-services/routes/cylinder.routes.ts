@@ -62,7 +62,7 @@ export class CylinderRoutes {
         },
       },
       {
-        method: "GET",
+        method: "GEf",
         match: one("/api/v1/mdm/cylinders/:id/audit"),
         auth: true,
         permission: "mdm.master.read",

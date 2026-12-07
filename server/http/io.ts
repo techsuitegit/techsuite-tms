@@ -18,9 +18,13 @@ export function sendText(res: ServerResponse, status: number, body: string, cont
 
 export function sendError(res: ServerResponse, error: unknown) {
   if (error instanceof MdmError) {
+    if (error.status >= 500) {
+      console.error(`[api] ${error.code}: ${error.message}`);
+    }
     sendJson(res, error.status, error.toJson());
     return;
   }
+  console.error("[api] unexpected error:", error);
   sendJson(res, 500, { code: "INTERNAL", message: "Unexpected server error" });
 }
 

@@ -86,7 +86,7 @@ create index if not exists ix_delivery_order_m02_scope
     and status = 'OPEN';
 
 create table if not exists branch.delivery_order_version (
-  id                 text primary key default (gen_random_uuid())::text,
+  id                 text primary key,
   delivery_order_id  text not null references branch.delivery_order (id) on delete restrict,
   version_no         integer not null,
   snapshot           jsonb not null,
@@ -96,7 +96,7 @@ create table if not exists branch.delivery_order_version (
 );
 
 create table if not exists branch.delivery_order_audit (
-  id                 text primary key default (gen_random_uuid())::text,
+  id                 text primary key,
   delivery_order_id  text not null references branch.delivery_order (id) on delete restrict,
   action             text not null,
   actor              text,

@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { OrderInput } from "../services/order-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   o.id, o.order_no as "orderNo", o.external_id as "externalId",
@@ -266,11 +267,12 @@ export class OrderRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.delivery_order_version (delivery_order_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(o.*), $2
+      `insert into branch.delivery_order_version (id, delivery_order_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(o.*), $2
        from branch.delivery_order o where id=$1`,
-      [id, actor],
+      [id, actor, versionId],
     );
   }
 
@@ -282,10 +284,11 @@ export class OrderRepository {
     note: string | null,
     payload: Record<string, unknown> | null,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.delivery_order_audit (delivery_order_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, payload ? JSON.stringify(payload) : null],
+      `insert into branch.delivery_order_audit (id, delivery_order_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, payload ? JSON.stringify(payload) : null],
     );
   }
 

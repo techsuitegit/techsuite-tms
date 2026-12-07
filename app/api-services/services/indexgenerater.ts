@@ -84,7 +84,7 @@ export class indexgenerater {
     );
   }
 
-  private async currentFyId(branchcode: string) {
+  private async currentFyId(branchcode: string) { 
     let result;
     try {
       result = await this.pool.query<{ currentfyid: string | number }>(

@@ -27,13 +27,32 @@ export class HttpRouter {
   ) {}
 
   async dispatch(routes: Route[], req: IncomingMessage, res: ServerResponse) {
+    const host = req.headers.host ?? "localhost";
+    const url = new URL(req.url ?? "/", `http://${host}`);
+    const method = (req.method ?? "GET").toUpperCase();
+    const started = Date.now();
+    let finished = false;
+
+    const logRequest = (outcome?: string) => {
+      if (finished) return;
+      finished = true;
+      const actor = (req as { actor?: string }).actor;
+      const parts = [
+        method,
+        `${url.pathname}${url.search}`,
+        String(res.statusCode || 0),
+        `${Date.now() - started}ms`,
+      ];
+      if (actor) parts.push(`actor=${actor}`);
+      if (outcome) parts.push(outcome);
+      process.stdout.write(`${parts.join(" ")}\n`);
+    };
+
     try {
-      const host = req.headers.host ?? "localhost";
-      const url = new URL(req.url ?? "/", `http://${host}`);
-      const method = (req.method ?? "GET").toUpperCase();
       if (method === "OPTIONS") {
         res.writeHead(204, corsHeaders());
         res.end();
+        logRequest();
         return;
       }
 
@@ -52,9 +71,12 @@ export class HttpRouter {
       const params = route.match(url.pathname) ?? {};
       Object.entries(corsHeaders()).forEach(([key, value]) => res.setHeader(key, value));
       await route.handle(req, res, params, url);
+      logRequest();
     } catch (error) {
       Object.entries(corsHeaders()).forEach(([key, value]) => res.setHeader(key, value));
       sendError(res, error);
+      const code = error instanceof MdmError ? error.code : "INTERNAL";
+      logRequest(code);
     }
   }
 }

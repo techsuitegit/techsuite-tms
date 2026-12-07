@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { CompartmentInput, VehicleInput } from "../services/vehicle-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   v.id, v.code, v.plate, v.vin, v.make, v.model, v.model_year as "modelYear",
@@ -219,9 +220,10 @@ export class VehicleRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.vehicle_version (vehicle_id, version_no, snapshot, recorded_by)
-       select v.id, v.version_no, jsonb_build_object(
+      `insert into branch.vehicle_version (id, vehicle_id, version_no, snapshot, recorded_by)
+       select $3, v.id, v.version_no, jsonb_build_object(
          'vehicle', to_jsonb(v),
          'compartments', coalesce((
            select jsonb_agg(to_jsonb(c) order by c.seq)
@@ -229,7 +231,7 @@ export class VehicleRepository {
          ), '[]'::jsonb)
        ), $2
        from branch.vehicle v where v.id=$1`,
-      [id, actor],
+      [id, actor, versionId],
     );
   }
 
@@ -241,10 +243,11 @@ export class VehicleRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.vehicle_audit (vehicle_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.vehicle_audit (id, vehicle_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

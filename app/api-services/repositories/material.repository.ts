@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { MdmError } from "../errors/mdm-error";
 import type { MaterialInput } from "../services/material-types";
+import { allocateGindexId, BRANCH_INDEX } from "../services/allocate-gindex";
 
 const SELECT_LIST = `
   m.id, m.code, m.name, m.industry_desc as "industryDesc", m.basic_material as "basicMaterial",
@@ -194,12 +195,13 @@ export class MaterialRepository {
   }
 
   async snapshot(client: PoolClient, id: string, actor: string) {
+    const versionId = await allocateGindexId(client, BRANCH_INDEX.VERSION);
     await client.query(
-      `insert into branch.material_version (material_id, version_no, snapshot, recorded_by)
-       select id, version_no, to_jsonb(m), $2
+      `insert into branch.material_version (id, material_id, version_no, snapshot, recorded_by)
+       select $3, id, version_no, to_jsonb(m), $2
        from branch.material m
        where id=$1`,
-      [id, actor],
+      [id, actor, versionId],
     );
   }
 
@@ -211,10 +213,11 @@ export class MaterialRepository {
     note: string | null,
     payload: Record<string, unknown>,
   ) {
+    const auditId = await allocateGindexId(client, BRANCH_INDEX.AUDIT);
     await client.query(
-      `insert into branch.material_audit (material_id, action, actor, note, payload)
-       values ($1,$2,$3,$4,$5::jsonb)`,
-      [id, action, actor, note, JSON.stringify(payload)],
+      `insert into branch.material_audit (id, material_id, action, actor, note, payload)
+       values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [auditId, id, action, actor, note, JSON.stringify(payload)],
     );
   }
 

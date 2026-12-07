@@ -142,7 +142,7 @@ on conflict (id) do nothing;
 -- Qualification run header
 -- ---------------------------------------------------------------------------
 create table if not exists branch.qualification_run (
-  id                     text primary key default (gen_random_uuid())::text,
+  id                     text primary key,
   trigger                text not null,
   triggered_by           text,
   policy_id              text not null references branch.qualification_policy (id) on delete restrict,
