@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a7e2c91d-6b14-4f08-9c33-tms-storage-tank",
     "name": "TMS — Storage Tank (WBS 2.10)",
-    "description": "Storage Tank APIs on the Node process (port 3001). No UI. No sap-upsert. No import/export.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `materialId` (published Material), `shippingPointId`, `vendorId` (published SUPPLIER), `capacityUomId` (UOM L).\n4. `legalEntityId` is a placeholder UUID. OWN requires the field; it is not looked up.\n5. No trailing slash. Port **3001**, not 3000.\n\n## Status (SAFETY)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nPATCH on PUBLISHED or REJECTED → **DRAFT**\nPATCH on PENDING → 409\n`code` is locked after first save\n\n## Ownership\n- OWN: `legalEntityId` + `shippingPointId`. `vendorId`, `customerCode`, `dispatcherPointId` must be empty.\n- CUSTOMER: `customerCode` + `shippingPointId`. `legalEntityId`, `vendorId`, `dispatcherPointId` must be empty.\n- SUPPLIER: `vendorId` (published SUPPLIER) + `dispatcherPointId` (published Shipping Point). `legalEntityId`, `customerCode`, `shippingPointId` must be empty.\n- `safeFillL` must be > 0 and <= `capacityL`. `materialId` must be a published Material.\n\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
+    "description": "Storage Tank APIs on the Node process (port 3010). No UI. No sap-upsert. No import/export.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `materialId` (published Material), `shippingPointId`, `vendorId` (published SUPPLIER), `capacityUomId` (UOM L).\n4. `legalEntityId` is a placeholder UUID. OWN requires the field; it is not looked up.\n5. No trailing slash. Port **3010**, not 3000.\n\n## Status (SAFETY)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nPATCH on PUBLISHED or REJECTED → **DRAFT**\nPATCH on PENDING → 409\n`code` is locked after first save\n\n## Ownership\n- OWN: `legalEntityId` + `shippingPointId`. `vendorId`, `customerCode`, `dispatcherPointId` must be empty.\n- CUSTOMER: `customerCode` + `shippingPointId`. `legalEntityId`, `vendorId`, `dispatcherPointId` must be empty.\n- SUPPLIER: `vendorId` (published SUPPLIER) + `dispatcherPointId` (published Shipping Point). `legalEntityId`, `customerCode`, `shippingPointId` must be empty.\n- `safeFillL` must be > 0 and <= `capacityL`. `materialId` must be a published Material.\n\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

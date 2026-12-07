@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e16f5a3b-8c42-4d19-a133-tms-telemetry",
     "name": "TMS — Telemetry Device (WBS 2.16)",
-    "description": "Telemetry Device APIs on the Node process (port 3001). No UI. No sap-upsert. Hardware register only. No tank readings.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `vendorId` (published DEVICE, otherwise SUPPLIER), and `storageTankId` (first published Storage Tank).\n4. A CARRIER vendor is rejected.\n5. No trailing slash. Port **3001**, not 3000.\n6. Codes `MON-PM-01`, `MON-PAIR-PM`, and `MON-IMP-PM` may already exist after one run. A second run of the same code or imei returns 409.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\n## Pairing\nUNPAIRED_STOCK → storageTankId must be null.\nPAIRED_REPORTING or PAIRED_NO_SIGNAL → storageTankId is required, the tank must be PUBLISHED, and that tank can be paired to only one live device.\nA draft pair already occupies the tank.\n\ncadence: M15 | H1 | H4 | D1 (optional)\nhealth: HEALTHY | BATTERY_LOW | NO_SIGNAL | FAULTY\nbatteryPct: integer 0–100, optional. Display only.\nimei is unique when present.\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
+    "description": "Telemetry Device APIs on the Node process (port 3010). No UI. No sap-upsert. Hardware register only. No tank readings.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `vendorId` (published DEVICE, otherwise SUPPLIER), and `storageTankId` (first published Storage Tank).\n4. A CARRIER vendor is rejected.\n5. No trailing slash. Port **3010**, not 3000.\n6. Codes `MON-PM-01`, `MON-PAIR-PM`, and `MON-IMP-PM` may already exist after one run. A second run of the same code or imei returns 409.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\n## Pairing\nUNPAIRED_STOCK → storageTankId must be null.\nPAIRED_REPORTING or PAIRED_NO_SIGNAL → storageTankId is required, the tank must be PUBLISHED, and that tank can be paired to only one live device.\nA draft pair already occupies the tank.\n\ncadence: M15 | H1 | H4 | D1 (optional)\nhealth: HEALTHY | BATTERY_LOW | NO_SIGNAL | FAULTY\nbatteryPct: integer 0–100, optional. Display only.\nimei is unique when present.\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

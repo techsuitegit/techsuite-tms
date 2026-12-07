@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c4e8a1b2-7d30-4a16-9f02-tms-zone",
     "name": "TMS — Zone (WBS 2.2)",
-    "description": "Zone APIs on the Node process (port 3001). No UI. No sap-upsert. No lat/long.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login** first. The script saves `token`.\n4. Run **1. Happy path** in order. Scripts save `zoneId` and `versionNo`.\n5. No trailing slash. Port **3001**, not 3000.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\nCode is stored uppercase and must be unique (`Z-SOUTH`). Name is free text. North / South / East / West are not seeded here.\n\nDELETE sets `deleted_at`. It does not remove the row. A zone that already has a division returns 409 HAS_CHILDREN. Division does not store `zone_id` until WBS 2.3, so that case cannot be exercised yet.\n\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
+    "description": "Zone APIs on the Node process (port 3010). No UI. No sap-upsert. No lat/long.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login** first. The script saves `token`.\n4. Run **1. Happy path** in order. Scripts save `zoneId` and `versionNo`.\n5. No trailing slash. Port **3010**, not 3000.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\nCode is stored uppercase and must be unique (`Z-SOUTH`). Name is free text. North / South / East / West are not seeded here.\n\nDELETE sets `deleted_at`. It does not remove the row. A zone that already has a division returns 409 HAS_CHILDREN. Division does not store `zone_id` until WBS 2.3, so that case cannot be exercised yet.\n\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

@@ -112,7 +112,7 @@ import { createAppPool } from "./db/pool";
 import { sendJson } from "./http/io";
 import { HttpRouter } from "./http/router";
 
-const port = Number(process.env.API_PORT ?? 3001);
+const port = Number(process.env.API_PORT ?? 3010);
 const pool = createAppPool();
 
 const jwtMiddleware = new JwtMiddleware();

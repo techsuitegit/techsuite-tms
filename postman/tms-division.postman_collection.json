@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b7c1e4a9-2f58-4d33-8a10-tms-division",
     "name": "TMS — Division (WBS 2.3)",
-    "description": "Division APIs on the Node process (port 3001). No UI. Extends the existing branch.division table. No sap-upsert.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. A published Zone must already exist (run the Zone collection, submit Z-SOUTH).\n4. Run folder **0. Login + zone** first. The script saves `token` and `zoneId`.\n5. `legalEntityId` is a UUID placeholder. The Legal Entity table is not in the database yet, so any UUID is accepted. Replace it when WBS 2.1 exists.\n6. No trailing slash. Port **3001**, not 3000.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\nCode is stored uppercase and is unique across the company (`DIV-CHE`).\nZone must be PUBLISHED. timeZone is an IANA name (`Asia/Kolkata`). country is an ISO code (`IN`).\nstandardMethod: Road | Rail | Pipeline | Marine\nreason: Correction | New record | Regulatory update | Commercial change\n\nDELETE sets `deleted_at`. A division that still has a shipping point or vehicle returns 409 HAS_CHILDREN.\nenviroment is spelled that way on purpose.",
+    "description": "Division APIs on the Node process (port 3010). No UI. Extends the existing branch.division table. No sap-upsert.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. A published Zone must already exist (run the Zone collection, submit Z-SOUTH).\n4. Run folder **0. Login + zone** first. The script saves `token` and `zoneId`.\n5. `legalEntityId` is a UUID placeholder. The Legal Entity table is not in the database yet, so any UUID is accepted. Replace it when WBS 2.1 exists.\n6. No trailing slash. Port **3010**, not 3000.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\nCode is stored uppercase and is unique across the company (`DIV-CHE`).\nZone must be PUBLISHED. timeZone is an IANA name (`Asia/Kolkata`). country is an ISO code (`IN`).\nstandardMethod: Road | Rail | Pipeline | Marine\nreason: Correction | New record | Regulatory update | Commercial change\n\nDELETE sets `deleted_at`. A division that still has a shipping point or vehicle returns 409 HAS_CHILDREN.\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

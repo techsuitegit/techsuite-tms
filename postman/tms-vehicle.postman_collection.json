@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c4e8a1b2-7d30-4a16-b9f0-tms-vehicle",
     "name": "TMS — Vehicle / Truck (WBS 2.13)",
-    "description": "Vehicle / Truck APIs on the Node process (port 3001). No UI. No sap-upsert.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `materialId`, `shippingPointId`, `divisionId` (from that shipping point), and `capacityUomId` (UOM L).\n4. `costCentreId` is a placeholder UUID. The field is required. It is not looked up, because Cost Centre is not in this database yet.\n5. `divisionId` must be the division on the chosen Shipping Point.\n6. No trailing slash. Port **3001**, not 3000.\n\n## Status (SAFETY)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nPATCH on PUBLISHED or REJECTED → **DRAFT**\nPATCH on PENDING → 409\n\nCompartment volumes may add up to more than `capacity`. The save still succeeds and `warnings` explains it.\n\nvehicleClass: BOBTAIL_LPG | BOBTAIL_REFINED | TRANSPORT_TRACTOR | TANK_TRAILER | CYLINDER_TRUCK\nhazmatClass: CLASS_2_1 | CLASS_3 | COMBINED | NON_HAZMAT\naxleConfig: AXLE_2_RIGID | AXLE_3_RIGID | TRACTOR_TRI\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
+    "description": "Vehicle / Truck APIs on the Node process (port 3010). No UI. No sap-upsert.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `materialId`, `shippingPointId`, `divisionId` (from that shipping point), and `capacityUomId` (UOM L).\n4. `costCentreId` is a placeholder UUID. The field is required. It is not looked up, because Cost Centre is not in this database yet.\n5. `divisionId` must be the division on the chosen Shipping Point.\n6. No trailing slash. Port **3010**, not 3000.\n\n## Status (SAFETY)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nPATCH on PUBLISHED or REJECTED → **DRAFT**\nPATCH on PENDING → 409\n\nCompartment volumes may add up to more than `capacity`. The save still succeeds and `warnings` explains it.\n\nvehicleClass: BOBTAIL_LPG | BOBTAIL_REFINED | TRANSPORT_TRACTOR | TANK_TRAILER | CYLINDER_TRUCK\nhazmatClass: CLASS_2_1 | CLASS_3 | COMBINED | NON_HAZMAT\naxleConfig: AXLE_2_RIGID | AXLE_3_RIGID | TRACTOR_TRI\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "d5f9b2c3-8e41-4b27-a0a1-tms-ptl-threshold",
     "name": "TMS — PTL Load Threshold (WBS 2.14)",
-    "description": "PTL Load Threshold APIs on the Node process (port 3001). No UI. No sap-upsert.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `shippingPointId`, `divisionId`, and `capacityUomId` (UOM L).\n4. `costCentreId` is a placeholder UUID. Vehicle create needs it. It is not looked up.\n5. No trailing slash. Port **3001**, not 3000.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\nOnly one PUBLISHED rule is allowed per vehicleClass. minLoadPct is 1–100. ALLOW_SILENT is rejected.\n\nA Vehicle create that omits `ptlMinPct` copies `minLoadPct` from the published rule for that class.\n\nvehicleClass: BOBTAIL_LPG | BOBTAIL_REFINED | TRANSPORT_TRACTOR | TANK_TRAILER | CYLINDER_TRUCK\nbelowAction: WARN_REASON | BLOCK_UNLESS_URGENT | BLOCK\noverrideRole: PLANNER | KEY_USER | OPS_MANAGER\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
+    "description": "PTL Load Threshold APIs on the Node process (port 3010). No UI. No sap-upsert.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + parents** first. Scripts save `token`, `shippingPointId`, `divisionId`, and `capacityUomId` (UOM L).\n4. `costCentreId` is a placeholder UUID. Vehicle create needs it. It is not looked up.\n5. No trailing slash. Port **3010**, not 3000.\n\n## Status (AUTO)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PUBLISHED**\nPATCH on PUBLISHED stays **PUBLISHED**\nPOST approve or reject → 409, because submit never sets PENDING\n\nOnly one PUBLISHED rule is allowed per vehicleClass. minLoadPct is 1–100. ALLOW_SILENT is rejected.\n\nA Vehicle create that omits `ptlMinPct` copies `minLoadPct` from the published rule for that class.\n\nvehicleClass: BOBTAIL_LPG | BOBTAIL_REFINED | TRANSPORT_TRACTOR | TANK_TRAILER | CYLINDER_TRUCK\nbelowAction: WARN_REASON | BLOCK_UNLESS_URGENT | BLOCK\noverrideRole: PLANNER | KEY_USER | OPS_MANAGER\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

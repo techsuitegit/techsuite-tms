@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c8f3d02b-5e29-4a1f-8d42-tms-material",
     "name": "TMS — Material (WBS 2.9)",
-    "description": "Detailed Material APIs on the Node process (port 3001). No UI.\n\n## Setup\n1. `npm run api:sql` then `npm run api` (needs `branch.uom` first).\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + UOM parents** first. Scripts save `token`, `baseUomId` (L), `weightUomId` (KG), `volumeUomId` (M3).\n4. No trailing slash. Port **3001**, not 3000.\n\n## Status (FINANCIAL)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nsap-upsert → **PUBLISHED** immediately (idempotent on `externalId`)\n\n## Rules\n- `baseUomId` required and must be a **PUBLISHED** UOM. Missing → 400.\n- `code` locked after first save. PATCH new code → 409.\n- PATCH `baseUomId` / `dgProfile` / `unNumber` / alt or weight/volume UOM on a **PUBLISHED** row → **PENDING**.\n- Non-financial PATCH on PUBLISHED → **DRAFT**.\n- PENDING row cannot be PATCHed (409 LOCKED).\n- `altFactor` required if `altUomId` is set.\n- `weightUomId` must be dimension MASS. `volumeUomId` must be dimension VOLUME.\n- Unknown JSON keys → 400.\n- GET `/lookups/materials` returns PUBLISHED only.\n\n## Enums\nmaterialGroup: FUEL-MS | FUEL-HSD | FUEL-LPG | CYL | LUBE\nitemCategoryGroup: NORM | HAZMAT | PACK\ndgProfile: Class 2.1 | Class 3 | —\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
+    "description": "Detailed Material APIs on the Node process (port 3010). No UI.\n\n## Setup\n1. `npm run api:sql` then `npm run api` (needs `branch.uom` first).\n2. Set collection variables `login` and `password`.\n3. Run folder **0. Login + UOM parents** first. Scripts save `token`, `baseUomId` (L), `weightUomId` (KG), `volumeUomId` (M3).\n4. No trailing slash. Port **3010**, not 3000.\n\n## Status (FINANCIAL)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nsap-upsert → **PUBLISHED** immediately (idempotent on `externalId`)\n\n## Rules\n- `baseUomId` required and must be a **PUBLISHED** UOM. Missing → 400.\n- `code` locked after first save. PATCH new code → 409.\n- PATCH `baseUomId` / `dgProfile` / `unNumber` / alt or weight/volume UOM on a **PUBLISHED** row → **PENDING**.\n- Non-financial PATCH on PUBLISHED → **DRAFT**.\n- PENDING row cannot be PATCHed (409 LOCKED).\n- `altFactor` required if `altUomId` is set.\n- `weightUomId` must be dimension MASS. `volumeUomId` must be dimension VOLUME.\n- Unknown JSON keys → 400.\n- GET `/lookups/materials` returns PUBLISHED only.\n\n## Enums\nmaterialGroup: FUEL-MS | FUEL-HSD | FUEL-LPG | CYL | LUBE\nitemCategoryGroup: NORM | HAZMAT | PACK\ndgProfile: Class 2.1 | Class 3 | —\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

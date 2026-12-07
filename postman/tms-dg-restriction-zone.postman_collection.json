@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "d220e4a1-9c42-4b19-9f01-tms-dgz",
     "name": "TMS — DG Restriction Zone (WBS 2.20)",
-    "description": "DG Restriction Zone APIs — Node port **3001**, No UI. SAFETY on every write. Geometry = GeoJSON Polygon (WGS-84 lon/lat). No check/evaluate.\n\n## Setup\n1. `npm run api:sql` then restart `npm run api`.\n2. Set `login` / `password`.\n3. Run **0. Login** first.\n4. Seed rows `Z-ADY` / `Z-KAT` are ILLUSTRATIVE DRAFT. Creating `Z-ADY` again → 409; use `Z-ADY-PM` for a fresh run, or GET list and set `{{zoneId}}`.\n\n## Status\nPOST → DRAFT · submit → PENDING (blocked if ILLUSTRATIVE) · approve → PUBLISHED (maker ≠ checker) · archive from PUBLISHED\n\n## Exact story payloads\nRequest **02** = V7 Z-ADY sample (ILLUSTRATIVE). Request **08** = publishable NOTIFICATION shape.",
+    "description": "DG Restriction Zone APIs — Node port **3010**, No UI. SAFETY on every write. Geometry = GeoJSON Polygon (WGS-84 lon/lat). No check/evaluate.\n\n## Setup\n1. `npm run api:sql` then restart `npm run api`.\n2. Set `login` / `password`.\n3. Run **0. Login** first.\n4. Seed rows `Z-ADY` / `Z-KAT` are ILLUSTRATIVE DRAFT. Creating `Z-ADY` again → 409; use `Z-ADY-PM` for a fresh run, or GET list and set `{{zoneId}}`.\n\n## Status\nPOST → DRAFT · submit → PENDING (blocked if ILLUSTRATIVE) · approve → PUBLISHED (maker ≠ checker) · archive from PUBLISHED\n\n## Exact story payloads\nRequest **02** = V7 Z-ADY sample (ILLUSTRATIVE). Request **08** = publishable NOTIFICATION shape.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

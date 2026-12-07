@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e1a5f24d-7c41-4d31-8b64-tms-geo",
     "name": "TMS — Country / State / Pincode",
-    "description": "Public geo master on Node :3001.\n\n1. `npm run api` and `npm run api:sql` (creates public.country/state/city/pincode).\n2. Run Login first. Test script saves `token`.\n3. No trailing slash.\n\nList: GET lookups (read).\nCreate: POST countries / states / pincodes (write).\nstateCode is the stored code (e.g. 33 for Tamil Nadu), not TN.\nIndia pincode must be 6 digits.\nDuplicate PK → 409 CONFLICT. Missing parent → 400 PARENT_NOT_FOUND.",
+    "description": "Public geo master on Node :3010.\n\n1. `npm run api` and `npm run api:sql` (creates public.country/state/city/pincode).\n2. Run Login first. Test script saves `token`.\n3. No trailing slash.\n\nList: GET lookups (read).\nCreate: POST countries / states / pincodes (write).\nstateCode is the stored code (e.g. 33 for Tamil Nadu), not TN.\nIndia pincode must be 6 digits.\nDuplicate PK → 409 CONFLICT. Missing parent → 400 PARENT_NOT_FOUND.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

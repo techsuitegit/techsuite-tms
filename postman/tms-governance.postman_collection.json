@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "g1-governance-tms-2026",
     "name": "TMS — G1 Governance",
-    "description": "G1 Governance, Overrides and Compliance. Node port 3001. No UI.\n\nThe block registry is the only place a block is STATUTORY or COMMERCIAL. A statutory code cannot be overridden. A commercial code is raised through POST /api/v1/gov/overrides and stays PENDING_COUNTERSIGN until a different person with override.approve counter-signs it.\n\nRestart `npm run api` after `npm run api:sql`. Set login and password. A token with no permission claims can raise a commercial override but cannot counter-sign.",
+    "description": "G1 Governance, Overrides and Compliance. Node port 3010. No UI.\n\nThe block registry is the only place a block is STATUTORY or COMMERCIAL. A statutory code cannot be overridden. A commercial code is raised through POST /api/v1/gov/overrides and stays PENDING_COUNTERSIGN until a different person with override.approve counter-signs it.\n\nRestart `npm run api` after `npm run api:sql`. Set login and password. A token with no permission claims can raise a commercial override but cannot counter-sign.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

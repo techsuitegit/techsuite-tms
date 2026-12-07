@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "f17a6b4c-9d53-4e2a-b244-tms-haulier",
     "name": "TMS — Haulier (WBS 2.17)",
-    "description": "Haulier APIs on the Node process (port 3001). No UI. No sap-upsert. Not a Vendor. Rates are for cost reporting. They do not post invoices.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run **01 Login** first. There is no parent master. `zoneIds` are UUIDs with no foreign key until Zone exists.\n4. No trailing slash. Port **3001**, not 3000.\n5. Codes `H-COL-01`, `H-COL-RATE`, `H-COL-EXP`, `H-COL-REJ`, and `H-COL-IMP` may already exist after one run. A second run of the same code returns 409.\n\n## Status (FINANCIAL)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nPATCH on PENDING → 409\nPATCH on PUBLISHED that changes `rate` → **PENDING**\nPATCH on PUBLISHED that leaves `rate` unchanged → **DRAFT**\nPATCH on REJECTED → **DRAFT**\n\n## Expiring\nList and get set `expiring: true` when `contractEnd` is before today plus 60 days. The status does not change.\n\nvehicleTypes: BOBTAIL_LPG | BOBTAIL_REFINED | TRANSPORT_TRACTOR | TANK_TRAILER | CYLINDER_TRUCK\nrateBasis: PER_TRIP | PER_KM | PER_TONNE | PER_HOUR | PER_LITRE\nsurchargeUnit: PCT | AMT. Default PCT.\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
+    "description": "Haulier APIs on the Node process (port 3010). No UI. No sap-upsert. Not a Vendor. Rates are for cost reporting. They do not post invoices.\n\n## Setup\n1. `npm run api:sql` then `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run **01 Login** first. There is no parent master. `zoneIds` are UUIDs with no foreign key until Zone exists.\n4. No trailing slash. Port **3010**, not 3000.\n5. Codes `H-COL-01`, `H-COL-RATE`, `H-COL-EXP`, `H-COL-REJ`, and `H-COL-IMP` may already exist after one run. A second run of the same code returns 409.\n\n## Status (FINANCIAL)\nPOST create → **DRAFT**\nPOST submit `{ reason }` → **PENDING**\nPOST approve `{ note }` → **PUBLISHED**\nPOST reject `{ note }` (mandatory) → **REJECTED**\nPATCH on PENDING → 409\nPATCH on PUBLISHED that changes `rate` → **PENDING**\nPATCH on PUBLISHED that leaves `rate` unchanged → **DRAFT**\nPATCH on REJECTED → **DRAFT**\n\n## Expiring\nList and get set `expiring: true` when `contractEnd` is before today plus 60 days. The status does not change.\n\nvehicleTypes: BOBTAIL_LPG | BOBTAIL_REFINED | TRANSPORT_TRACTOR | TANK_TRAILER | CYLINDER_TRUCK\nrateBasis: PER_TRIP | PER_KM | PER_TONNE | PER_HOUR | PER_LITRE\nsurchargeUnit: PCT | AMT. Default PCT.\nreason: Correction | New record | Regulatory update | Commercial change\nenviroment is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

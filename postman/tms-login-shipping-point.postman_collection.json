@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b7e2c91a-4d18-4f0e-9c31-tms-login-sp",
     "name": "TMS — Login + Shipping Point",
-    "description": "How to use this collection\n\n1. Start the Node API: `npm run api` (http://localhost:3001)\n2. Run SQL once: `npm run api:sql` (creates txpoprdb.branch).\n3. Set collection variables `login` and `password` (your IAM user).\n4. Get a Division UUID:\n   `select id from branch.division where code = 'DIV-SEED-01';`\n   Paste it into `divisionId`.\n5. Run **Login** first. The test script saves `token`.\n6. Run Shipping Point requests in folder order.\n\nLogin and Shipping Point are the same Node process. Do not use the word Depot in name or address. Type CYLINDER_DEPOT is allowed.\nField `enviroment` is spelled that way on purpose.",
+    "description": "How to use this collection\n\n1. Start the Node API: `npm run api` (http://localhost:3010)\n2. Run SQL once: `npm run api:sql` (creates txpoprdb.branch).\n3. Set collection variables `login` and `password` (your IAM user).\n4. Get a Division UUID:\n   `select id from branch.division where code = 'DIV-SEED-01';`\n   Paste it into `divisionId`.\n5. Run **Login** first. The test script saves `token`.\n6. Run Shipping Point requests in folder order.\n\nLogin and Shipping Point are the same Node process. Do not use the word Depot in name or address. Type CYLINDER_DEPOT is allowed.\nField `enviroment` is spelled that way on purpose.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,8 +10,8 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "iamUrl", "value": "http://localhost:3001" },
-    { "key": "mdmUrl", "value": "http://localhost:3001" },
+    { "key": "iamUrl", "value": "http://localhost:3010" },
+    { "key": "mdmUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },
@@ -24,7 +24,7 @@
   ],
   "item": [
     {
-      "name": "1. Login (Node :3001)",
+      "name": "1. Login (Node :3010)",
       "item": [
         {
           "name": "Health — Node API",
@@ -33,7 +33,7 @@
             "method": "GET",
             "header": [],
             "url": "{{mdmUrl}}/health",
-            "description": "No token. Confirms the Node API is up on port 3001 (login + Shipping Point)."
+            "description": "No token. Confirms the Node API is up on port 3010 (login + Shipping Point)."
           }
         },
         {
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "name": "2. Shipping Point (Node :3001)",
+      "name": "2. Shipping Point (Node :3010)",
       "item": [
         {
           "name": "01 Create (DRAFT)",
@@ -305,7 +305,7 @@
       ]
     },
     {
-      "name": "3. Vendor (Node :3001)",
+      "name": "3. Vendor (Node :3010)",
       "item": [
         {
           "name": "01 SAP upsert (PUBLISHED)",

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c4e1a0d2-m05-4b11-9a20-tms-plan",
     "name": "TMS — M05 Delivery Planning",
-    "description": "M05 Delivery Planning — Node port **3001**, No UI.\n\nAnswers: **which stops go on which vehicle, in which order, leaving which terminal?**\n\nThe pool is M03 rank order. Auto-plan does not move locked or manually placed stops, and it does not touch a confirmed route. A scenario fork reserves nothing. Confirming a **live** route calls M04. Cancel releases that trip. A statutory breach is `422 STATUTORY_BLOCK` and names the rule. There is no force parameter.\n\n## Setup\n1. `npm run api:sql` then restart `npm run api`.\n2. Set `login` / `password`.\n3. Have at least one QUALIFIED bulk order (Order Intake + M02). M03 rank is used when a ranking run exists; otherwise the pool is qualified orders by due date.\n4. Run the folders in order. Port **3001**, not 3000. No trailing slash.\n\n## Saved by scripts\n`token`, `planId`, `planVersionNo`, `routeId`, `routeVersionNo`, `spareRouteId`, `orderId`, `vehicleId`, `driverId`, `scenarioId`, `discardScenarioId`, `clustersJson`\n\nOpening the same `planDate` twice returns 409 `LIVE_PLAN_EXISTS`. The list request before open reuses the plan that is already there.\n\n`enviroment` spelling on login is intentional.",
+    "description": "M05 Delivery Planning — Node port **3010**, No UI.\n\nAnswers: **which stops go on which vehicle, in which order, leaving which terminal?**\n\nThe pool is M03 rank order. Auto-plan does not move locked or manually placed stops, and it does not touch a confirmed route. A scenario fork reserves nothing. Confirming a **live** route calls M04. Cancel releases that trip. A statutory breach is `422 STATUTORY_BLOCK` and names the rule. There is no force parameter.\n\n## Setup\n1. `npm run api:sql` then restart `npm run api`.\n2. Set `login` / `password`.\n3. Have at least one QUALIFIED bulk order (Order Intake + M02). M03 rank is used when a ranking run exists; otherwise the pool is qualified orders by due date.\n4. Run the folders in order. Port **3010**, not 3000. No trailing slash.\n\n## Saved by scripts\n`token`, `planId`, `planVersionNo`, `routeId`, `routeVersionNo`, `spareRouteId`, `orderId`, `vehicleId`, `driverId`, `scenarioId`, `discardScenarioId`, `clustersJson`\n\nOpening the same `planDate` twice returns 409 `LIVE_PLAN_EXISTS`. The list request before open reuses the plan that is already there.\n\n`enviroment` spelling on login is intentional.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

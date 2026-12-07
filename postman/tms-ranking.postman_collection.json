@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b33e0f8e-m03-4c19-9f01-tms-rank",
     "name": "TMS — M03 Ranking & Prioritisation",
-    "description": "M03 Ranking & Prioritisation — Node port **3001**, No UI.\n\nAnswers: **in what order should we deliver the qualified work?**\n\n## Pool\nOnly `qual_outcome = QUALIFIED` with non-null `qualified_qty`. Never FLAGGED / PENDING / CANNOT_EVALUATE.\n\n## Score (seed weights 40/25/15/12/8)\n1. RUN_OUT_RISK — `max(0, weight − days × decay)` (seed: 40 − days×7)\n2. ORDER_VALUE — `min(weight, value / divisor)` (seed: /60000)\n3. DROP_SIZE — `min(weight, normalisedQty / divisor)` (seed: /2 in KL)\n4. CUSTOMER_CLASS — catalogue contribution, else I-001 segment fallback (Retail/Port/other)\n5. WINDOW_PRESSURE — mode lookup (WILL_CALL 8, MONITOR 6, SCHEDULED/FORECAST 3)\n\n## Ordering\n- **ADDITIVE** (default publish) — sort by total desc\n- **BAND_THEN_SCORE** — critical → high → medium → low, then total inside band\n\n## Setup\n1. `npm run api:sql` then restart `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run **Order Intake** + **M02 Qualification** first so QUALIFIED pool is non-empty.\n4. Run folder **0. Login** (saves `token`).\n5. Port **3001**, not 3000. No trailing slash.\n\n## Base path\n`/api/v1/ops/ranking/...`\n\n## Variables saved by scripts\n`token`, `weightSetId`, `runId`, `orderId`, `reorderOrderId`",
+    "description": "M03 Ranking & Prioritisation — Node port **3010**, No UI.\n\nAnswers: **in what order should we deliver the qualified work?**\n\n## Pool\nOnly `qual_outcome = QUALIFIED` with non-null `qualified_qty`. Never FLAGGED / PENDING / CANNOT_EVALUATE.\n\n## Score (seed weights 40/25/15/12/8)\n1. RUN_OUT_RISK — `max(0, weight − days × decay)` (seed: 40 − days×7)\n2. ORDER_VALUE — `min(weight, value / divisor)` (seed: /60000)\n3. DROP_SIZE — `min(weight, normalisedQty / divisor)` (seed: /2 in KL)\n4. CUSTOMER_CLASS — catalogue contribution, else I-001 segment fallback (Retail/Port/other)\n5. WINDOW_PRESSURE — mode lookup (WILL_CALL 8, MONITOR 6, SCHEDULED/FORECAST 3)\n\n## Ordering\n- **ADDITIVE** (default publish) — sort by total desc\n- **BAND_THEN_SCORE** — critical → high → medium → low, then total inside band\n\n## Setup\n1. `npm run api:sql` then restart `npm run api`.\n2. Set collection variables `login` and `password`.\n3. Run **Order Intake** + **M02 Qualification** first so QUALIFIED pool is non-empty.\n4. Run folder **0. Login** (saves `token`).\n5. Port **3010**, not 3000. No trailing slash.\n\n## Base path\n`/api/v1/ops/ranking/...`\n\n## Variables saved by scripts\n`token`, `weightSetId`, `runId`, `orderId`, `reorderOrderId`",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },

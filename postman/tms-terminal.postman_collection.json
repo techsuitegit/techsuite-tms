@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "d9e4e13c-6f30-4b20-9e53-tms-terminal",
     "name": "TMS — Terminal (WBS 2.8)",
-    "description": "Terminal master on Node :3001. Approval route SAFETY: create DRAFT → submit PENDING → approve PUBLISHED.\n\n1. `npm run api` and `npm run api:sql` (public.country/state/city/pincode + branch.terminal).\n2. Set `login` / `password`. Run Login first.\n3. Need a PUBLISHED `shippingPointId`. THIRD_PARTY also needs a PUBLISHED Vendor `type=SUPPLIER` in `vendorId`.\n4. Load geo lookups (or create country/state/pincode), then create Terminal.\n5. No trailing slash.\n\nownership: OWN | THIRD_PARTY\nOWN + vendorId → 400. THIRD_PARTY without vendorId → 400.\nSecond isParent=true on the same SP unsets the first.\nIndia pincode must be 6 digits.\nstateCode is the stored code (33 for Tamil Nadu), not TN.\nreason: Correction | New record | Regulatory update | Commercial change",
+    "description": "Terminal master on Node :3010. Approval route SAFETY: create DRAFT → submit PENDING → approve PUBLISHED.\n\n1. `npm run api` and `npm run api:sql` (public.country/state/city/pincode + branch.terminal).\n2. Set `login` / `password`. Run Login first.\n3. Need a PUBLISHED `shippingPointId`. THIRD_PARTY also needs a PUBLISHED Vendor `type=SUPPLIER` in `vendorId`.\n4. Load geo lookups (or create country/state/pincode), then create Terminal.\n5. No trailing slash.\n\nownership: OWN | THIRD_PARTY\nOWN + vendorId → 400. THIRD_PARTY without vendorId → 400.\nSecond isParent=true on the same SP unsets the first.\nIndia pincode must be 6 digits.\nstateCode is the stored code (33 for Tamil Nadu), not TN.\nreason: Correction | New record | Regulatory update | Commercial change",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "baseUrl", "value": "http://localhost:3010" },
     { "key": "token", "value": "" },
     { "key": "login", "value": "your.email@company.com" },
     { "key": "password", "value": "" },
