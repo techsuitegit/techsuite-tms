@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { requestLoginSession } from "@/app/ui-services/api/login-session";
+
 export type SessionStatus = "pending" | "authenticated" | "unauthenticated";
 
 export type SessionUser = {
@@ -17,8 +19,10 @@ type AuthState = {
   sessionStatus: SessionStatus;
   user: SessionUser | null;
   accessToken: string | null;
+  refreshToken: string | null;
   setHasHydrated: (value: boolean) => void;
   setSessionStatus: (status: SessionStatus) => void;
+  applyTokens: (accessToken: string, refreshToken: string | null) => void;
   signIn: (login: string, password: string) => Promise<void>;
   logout: () => void;
 };
@@ -41,14 +45,10 @@ function clearBrowserAuth() {
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
 }
 
-function localUserFromLogin(login: string): SessionUser {
-  const value = login.trim();
-  const isEmail = value.includes("@");
-  return {
-    fullName: isEmail ? (value.split("@")[0] ?? value) : value,
-    email: isEmail ? value : `${value}@local`,
-    role: "User",
-  };
+function isUsableAccessToken(token: string | null | undefined) {
+  if (!token?.trim()) return false;
+  if (token === "local-session") return false;
+  return token.split(".").length >= 2;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -58,13 +58,22 @@ export const useAuthStore = create<AuthState>()(
       sessionStatus: "pending",
       user: null,
       accessToken: null,
+      refreshToken: null,
       setHasHydrated: (value) => set({ hasHydrated: value }),
       setSessionStatus: (status) => set({ sessionStatus: status }),
-      signIn: async (login) => {
+      applyTokens: (accessToken, refreshToken) =>
         set({
-          accessToken: "local-session",
+          accessToken,
+          refreshToken,
           sessionStatus: "authenticated",
-          user: localUserFromLogin(login),
+        }),
+      signIn: async (login, password) => {
+        const session = await requestLoginSession(login, password);
+        set({
+          accessToken: session.accessToken,
+          refreshToken: session.refreshToken,
+          sessionStatus: "authenticated",
+          user: session.user,
         });
       },
       logout: () => {
@@ -72,6 +81,7 @@ export const useAuthStore = create<AuthState>()(
         set({
           user: null,
           accessToken: null,
+          refreshToken: null,
           sessionStatus: "unauthenticated",
         });
       },
@@ -79,18 +89,33 @@ export const useAuthStore = create<AuthState>()(
     {
       name: AUTH_STORAGE_KEY,
       storage: createJSONStorage(() => authStorage()),
+      skipHydration: true,
       partialize: (state) => ({
         user: state.user,
         accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
       }),
       onRehydrateStorage: () => (state, error) => {
-        if (!state) return;
-        if (error || !state.accessToken) {
-          state.setSessionStatus("unauthenticated");
-        } else {
-          state.setSessionStatus("authenticated");
-        }
-        state.setHasHydrated(true);
+        // Defer status updates until after React commit to avoid
+        // "state update on a component that hasn't mounted yet".
+        queueMicrotask(() => {
+          const current = useAuthStore.getState();
+          if (error || !isUsableAccessToken(current.accessToken)) {
+            if (current.accessToken === "local-session") clearBrowserAuth();
+            useAuthStore.setState({
+              user: null,
+              accessToken: null,
+              refreshToken: null,
+              sessionStatus: "unauthenticated",
+              hasHydrated: true,
+            });
+            return;
+          }
+          useAuthStore.setState({
+            sessionStatus: "authenticated",
+            hasHydrated: true,
+          });
+        });
       },
     },
   ),

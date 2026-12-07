@@ -20,12 +20,18 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [routerReady, setRouterReady] = useState(false);
 
   useEffect(() => {
-    if (hasHydrated && sessionStatus === "authenticated") {
+    setRouterReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!routerReady || !hasHydrated) return;
+    if (sessionStatus === "authenticated") {
       router.replace("/dashboard");
     }
-  }, [hasHydrated, router, sessionStatus]);
+  }, [hasHydrated, router, routerReady, sessionStatus]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,7 +43,9 @@ export function LoginForm() {
     setBusy(true);
     try {
       await signIn(login.trim(), password);
-      router.replace("/dashboard");
+      if (routerReady) router.replace("/dashboard");
+    } catch (signInError) {
+      setError(signInError instanceof Error ? signInError.message : "Unable to sign in.");
     } finally {
       setBusy(false);
     }

@@ -420,36 +420,114 @@ export function polygonBbox(geometry: GeoJsonPolygon) {
   }
   return { minLon, minLat, maxLon, maxLat };
 }
-
-function enrichGeometryMetrics(row: Record<string, unknown>) {
+function enrichGeometryMetrics(
+  row: Record<string, unknown>,
+): Record<string, unknown> & {
+  sourceKind: string;
+  geometry: GeoJsonPolygon | null;
+  vertexCount: number;
+  areaSqKm: number;
+} {
   const geometry = row.geometry as GeoJsonPolygon | null;
   const ring = geometry?.coordinates?.[0] ?? [];
   const vertexCount = ring.length;
+
   const minLon = Number(row.bboxMinLon ?? 0);
   const minLat = Number(row.bboxMinLat ?? 0);
   const maxLon = Number(row.bboxMaxLon ?? 0);
   const maxLat = Number(row.bboxMaxLat ?? 0);
-  const areaSqKm = approxBboxAreaKm2(minLon, minLat, maxLon, maxLat);
-  const { bboxMinLon: _a, bboxMinLat: _b, bboxMaxLon: _c, bboxMaxLat: _d, ...rest } = row;
-  return { ...rest, geometry, vertexCount, areaSqKm };
+
+  const areaSqKm = approxBboxAreaKm2(
+    minLon,
+    minLat,
+    maxLon,
+    maxLat,
+  );
+
+  const {
+    bboxMinLon: _a,
+    bboxMinLat: _b,
+    bboxMaxLon: _c,
+    bboxMaxLat: _d,
+    ...rest
+  } = row;
+
+  return {
+    ...rest,
+    sourceKind: String(row.sourceKind ?? ""),
+    geometry,
+    vertexCount,
+    areaSqKm,
+  };
 }
 
-function approxBboxAreaKm2(minLon: number, minLat: number, maxLon: number, maxLat: number) {
-  const midLat = ((minLat + maxLat) / 2) * (Math.PI / 180);
-  const kmPerDegLat = 111.32;
-  const kmPerDegLon = 111.32 * Math.cos(midLat);
-  const area = Math.abs(maxLon - minLon) * kmPerDegLon * Math.abs(maxLat - minLat) * kmPerDegLat;
-  return Math.round(area * 1e6) / 1e6;
-}
 
 export function mapDbError(error: unknown): MdmError | unknown {
   if (error instanceof MdmError) return error;
-  const pg = error as { code?: string; constraint?: string; message?: string };
-  if (pg.code === "23505" && (pg.constraint === "uq_dg_zone_code_current" || pg.message?.includes("uq_dg_zone_code_current"))) {
-    return new MdmError("CODE_DUPLICATE", "DG Restriction Zone code already exists", 409, "code");
+
+  const pg = error as {
+    code?: string;
+    constraint?: string;
+    message?: string;
+  };
+
+  if (
+    pg.code === "23505" &&
+    (pg.constraint === "uq_dg_zone_code_current" ||
+      pg.message?.includes("uq_dg_zone_code_current"))
+  ) {
+    return new MdmError(
+      "CODE_DUPLICATE",
+      "DG Restriction Zone code already exists",
+      409,
+      "code",
+    );
   }
-  if (pg.code === "23505") return new MdmError("CONFLICT", "DG Restriction Zone code or externalId already exists", 409);
-  if (pg.code === "23503") return new MdmError("KIND_UNKNOWN", "Restriction kind was not found", 400, "kindCode");
-  if (pg.code === "23514") return new MdmError("VALIDATION", "DG Restriction Zone failed a database check", 400);
+
+  if (pg.code === "23505") {
+    return new MdmError(
+      "CONFLICT",
+      "DG Restriction Zone code or externalId already exists",
+      409,
+    );
+  }
+
+  if (pg.code === "23503") {
+    return new MdmError(
+      "KIND_UNKNOWN",
+      "Restriction kind was not found",
+      400,
+      "kindCode",
+    );
+  }
+
+  if (pg.code === "23514") {
+    return new MdmError(
+      "VALIDATION",
+      "DG Restriction Zone failed a database check",
+      400,
+    );
+  }
+
   return error;
+}
+
+function approxBboxAreaKm2(
+  minLon: number,
+  minLat: number,
+  maxLon: number,
+  maxLat: number,
+): number {
+  const midLat = ((minLat + maxLat) / 2) * (Math.PI / 180);
+
+  const kmPerDegLat = 111.32;
+  const kmPerDegLon = 111.32 * Math.cos(midLat);
+
+  const area =
+    Math.abs(maxLon - minLon) *
+    kmPerDegLon *
+    Math.abs(maxLat - minLat) *
+    kmPerDegLat;
+
+  return Math.round(area * 1e6) / 1e6;
 }

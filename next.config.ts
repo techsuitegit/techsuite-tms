@@ -1,10 +1,14 @@
 import path from "path";
+import { fileURLToPath } from "url";
 import type { NextConfig } from "next";
+
+const configDir = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Pin turbopack to this package (inner techsuite-tms), not the parent monorepo folder.
   turbopack: {
-    root: path.resolve(process.cwd()),
+    root: configDir,
   },
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "pg", "jsonwebtoken"],
   async headers() {
