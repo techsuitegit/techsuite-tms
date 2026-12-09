@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listStorageTanks } from "@/app/ui-services/api/storage-tanks";
+import { listStorageTanks } from "@/app/ui-services/ui-api-linkservice/storage-tanks";
 import { DUMMY_STORAGE_TANKS, STORAGE_TANK_COLUMNS, type StorageTankRecord } from "@/app/ui/modules/masters/storage-tank-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

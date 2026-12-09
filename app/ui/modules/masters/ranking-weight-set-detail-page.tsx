@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { COMPONENT_LABELS, formatDateLabel } from "@/app/ui/modules/tms/ranking/ranking-data";
-import { MdmClientError } from "@/app/ui-services/api/mdm-http";
-import { fetchRankingWeightSet, type RankingWeightSet } from "@/app/ui-services/api/ranking";
+import { MdmClientError } from "@/app/ui-services/ui-api-linkservice/mdm-http";
+import { fetchRankingWeightSet, type RankingWeightSet } from "@/app/ui-services/ui-api-linkservice/ranking";
 
 export function RankingWeightSetDetailPage({ id }: { id: string }) {
   const accessToken = useAuthStore((state) => state.accessToken);

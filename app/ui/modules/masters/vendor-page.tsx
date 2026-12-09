@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listVendors } from "@/app/ui-services/api/vendors";
+import { listVendors } from "@/app/ui-services/ui-api-linkservice/vendors";
 import {
   DUMMY_VENDORS,
   VENDOR_COLUMNS,

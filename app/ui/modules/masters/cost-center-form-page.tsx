@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { createCostCentre, getCostCentre, updateCostCentre } from "@/app/ui-services/api/cost-centres";
+import { createCostCentre, getCostCentre, updateCostCentre } from "@/app/ui-services/ui-api-linkservice/cost-centres";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_COST_CENTER,

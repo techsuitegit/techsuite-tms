@@ -10,7 +10,16 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: configDir,
   },
-  serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "pg", "jsonwebtoken"],
+  async rewrites() {
+    const target = (process.env.API_PROXY_TARGET ?? "").trim().replace(/\/+$/, "");
+    if (!target) return [];
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${target}/:path*`,
+      },
+    ];
+  },
   async headers() {
     if (process.env.NODE_ENV !== "production") {
       return [];

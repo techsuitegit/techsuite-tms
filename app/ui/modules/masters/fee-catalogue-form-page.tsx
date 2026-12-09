@@ -22,8 +22,8 @@ import {
   updateFee,
   validateFeeForm,
   type FeeRecord,
-} from "@/app/ui-services/api/fees";
-import { MdmClientError } from "@/app/ui-services/api/mdm-http";
+} from "@/app/ui-services/ui-api-linkservice/fees";
+import { MdmClientError } from "@/app/ui-services/ui-api-linkservice/mdm-http";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import { canAddFeeType, canWriteMasters } from "@/app/ui-services/state/mdm-write-access";
 import { invalidateFeeQueries } from "@/app/ui-services/state/mdm-query-store";

@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listMaterials } from "@/app/ui-services/api/materials";
+import { listMaterials } from "@/app/ui-services/ui-api-linkservice/materials";
 import {
   DUMMY_MATERIALS,
   MATERIAL_COLUMNS,

@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import { requestLoginSession } from "@/app/ui-services/api/login-session";
+import { requestLoginSession } from "@/app/ui-services/ui-api-linkservice/login-session";
 
 export type SessionStatus = "pending" | "authenticated" | "unauthenticated";
 

@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listTelemetry } from "@/app/ui-services/api/telemetry";
+import { listTelemetry } from "@/app/ui-services/ui-api-linkservice/telemetry";
 import {
   DUMMY_TELEMETRY,
   TELEMETRY_COLUMNS,

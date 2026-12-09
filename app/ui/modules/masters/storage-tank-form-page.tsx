@@ -8,7 +8,7 @@ import {
   getStorageTank,
   submitStorageTankIfDraft,
   updateStorageTank,
-} from "@/app/ui-services/api/storage-tanks";
+} from "@/app/ui-services/ui-api-linkservice/storage-tanks";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_STORAGE_TANK,

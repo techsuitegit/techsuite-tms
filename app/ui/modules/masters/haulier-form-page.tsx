@@ -8,7 +8,7 @@ import {
   getHaulier,
   submitHaulierIfDraft,
   updateHaulier,
-} from "@/app/ui-services/api/hauliers";
+} from "@/app/ui-services/ui-api-linkservice/hauliers";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_HAULIER,

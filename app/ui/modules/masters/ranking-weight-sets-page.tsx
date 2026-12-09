@@ -6,7 +6,7 @@ import { Search } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { formatDateLabel } from "@/app/ui/modules/tms/ranking/ranking-data";
-import { fetchRankingWeightSets, type RankingWeightSet } from "@/app/ui-services/api/ranking";
+import { fetchRankingWeightSets, type RankingWeightSet } from "@/app/ui-services/ui-api-linkservice/ranking";
 
 const COLUMNS = [
   { key: "code", label: "Code" },

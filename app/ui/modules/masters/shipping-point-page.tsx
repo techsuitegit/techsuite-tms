@@ -10,7 +10,7 @@ import {
   type ShippingPointRecord,
 } from "@/app/ui/modules/masters/shipping-point-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
-import { listShippingPoints } from "@/app/ui-services/api/shipping-points";
+import { listShippingPoints } from "@/app/ui-services/ui-api-linkservice/shipping-points";
 
 function StatusToggle({
   active,

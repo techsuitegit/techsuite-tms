@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listPtlThresholds, type PtlThresholdRecord } from "@/app/ui-services/api/ptl-thresholds";
+import { listPtlThresholds, type PtlThresholdRecord } from "@/app/ui-services/ui-api-linkservice/ptl-thresholds";
 import { useMdmQueryStore } from "@/app/ui-services/state/mdm-query-store";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

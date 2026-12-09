@@ -9,7 +9,7 @@ import {
   getVehicle,
   submitVehicleIfDraft,
   updateVehicle,
-} from "@/app/ui-services/api/vehicles";
+} from "@/app/ui-services/ui-api-linkservice/vehicles";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_TRUCK,

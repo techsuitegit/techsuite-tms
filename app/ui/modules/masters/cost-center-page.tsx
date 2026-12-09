@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listCostCentres } from "@/app/ui-services/api/cost-centres";
+import { listCostCentres } from "@/app/ui-services/ui-api-linkservice/cost-centres";
 import {
   COST_CENTER_COLUMNS,
   DUMMY_COST_CENTERS,

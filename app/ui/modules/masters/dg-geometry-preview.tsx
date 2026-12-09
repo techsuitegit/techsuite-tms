@@ -1,6 +1,6 @@
 "use client";
 
-import { computeGeometryMetrics } from "@/app/ui-services/api/dg-restriction-zones";
+import { computeGeometryMetrics } from "@/app/ui-services/ui-api-linkservice/dg-restriction-zones";
 
 /** Read-only SVG preview — no tiles, no draw/edit handles (UI-03, UI-09). */
 export function DgGeometryPreview({ geometryText }: { geometryText: string }) {

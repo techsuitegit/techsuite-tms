@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { MdmClientError } from "@/app/ui-services/api/mdm-http";
+import { MdmClientError } from "@/app/ui-services/ui-api-linkservice/mdm-http";
 import {
   DEFAULT_ACCESS_SEQUENCE,
   EMPTY_CONDITION,
@@ -26,7 +26,7 @@ import {
   type MaterialLookup,
   type PricingProcedureRecord,
   type PricingRuleForm,
-} from "@/app/ui-services/api/pricing-procedures";
+} from "@/app/ui-services/ui-api-linkservice/pricing-procedures";
 import { invalidatePricingQueries } from "@/app/ui-services/state/mdm-query-store";
 import { canWriteMasters } from "@/app/ui-services/state/mdm-write-access";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";

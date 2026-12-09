@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { createUom, getUom, updateUom } from "@/app/ui-services/api/uoms";
+import { createUom, getUom, updateUom } from "@/app/ui-services/ui-api-linkservice/uoms";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   CHANGE_REASONS,

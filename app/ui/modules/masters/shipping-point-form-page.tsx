@@ -4,7 +4,7 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { createDivision, listDivisions, type DivisionRecord } from "@/app/ui-services/api/divisions";
+import { createDivision, listDivisions, type DivisionRecord } from "@/app/ui-services/ui-api-linkservice/divisions";
 import {
   approveShippingPoint,
   createShippingPoint,
@@ -12,7 +12,7 @@ import {
   rejectShippingPoint,
   submitShippingPoint,
   updateShippingPoint,
-} from "@/app/ui-services/api/shipping-points";
+} from "@/app/ui-services/ui-api-linkservice/shipping-points";
 import {
   EMPTY_SHIPPING_POINT,
   type ShippingPointRecord,

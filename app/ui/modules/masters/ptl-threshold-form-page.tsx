@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { MdmClientError } from "@/app/ui-services/api/mdm-http";
+import { MdmClientError } from "@/app/ui-services/ui-api-linkservice/mdm-http";
 import {
   EMPTY_PTL_THRESHOLD,
   PTL_BELOW_ACTIONS,
@@ -21,7 +21,7 @@ import {
   updatePtlThreshold,
   validatePtlThresholdForm,
   type PtlThresholdRecord,
-} from "@/app/ui-services/api/ptl-thresholds";
+} from "@/app/ui-services/ui-api-linkservice/ptl-thresholds";
 import { invalidatePtlQueries } from "@/app/ui-services/state/mdm-query-store";
 import { canWriteMasters } from "@/app/ui-services/state/mdm-write-access";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";

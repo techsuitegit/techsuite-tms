@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { MdmClientError } from "@/app/ui-services/api/mdm-http";
+import { MdmClientError } from "@/app/ui-services/ui-api-linkservice/mdm-http";
 import {
   DG_CLASSES,
   DG_GEOM_SOURCES,
@@ -30,7 +30,7 @@ import {
   validateDgRestrictionForm,
   type DgRestrictionKind,
   type DgRestrictionRecord,
-} from "@/app/ui-services/api/dg-restriction-zones";
+} from "@/app/ui-services/ui-api-linkservice/dg-restriction-zones";
 import { invalidateDgRestrictionQueries } from "@/app/ui-services/state/mdm-query-store";
 import { canWriteMasters } from "@/app/ui-services/state/mdm-write-access";
 import { DgGeometryPreview } from "@/app/ui/modules/masters/dg-geometry-preview";

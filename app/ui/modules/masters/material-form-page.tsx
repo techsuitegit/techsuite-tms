@@ -8,7 +8,7 @@ import {
   getMaterial,
   submitMaterialIfDraft,
   updateMaterial,
-} from "@/app/ui-services/api/materials";
+} from "@/app/ui-services/ui-api-linkservice/materials";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_MATERIAL,

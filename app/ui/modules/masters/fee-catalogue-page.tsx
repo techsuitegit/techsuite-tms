@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listFees, type FeeRecord } from "@/app/ui-services/api/fees";
+import { listFees, type FeeRecord } from "@/app/ui-services/ui-api-linkservice/fees";
 import { useMdmQueryStore } from "@/app/ui-services/state/mdm-query-store";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

@@ -8,8 +8,8 @@ import {
   getTelemetry,
   submitTelemetryIfDraft,
   updateTelemetry,
-} from "@/app/ui-services/api/telemetry";
-import { listVendors, type VendorRecord } from "@/app/ui-services/api/vendors";
+} from "@/app/ui-services/ui-api-linkservice/telemetry";
+import { listVendors, type VendorRecord } from "@/app/ui-services/ui-api-linkservice/vendors";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_TELEMETRY,

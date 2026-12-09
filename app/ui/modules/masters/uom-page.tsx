@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listUoms } from "@/app/ui-services/api/uoms";
+import { listUoms } from "@/app/ui-services/ui-api-linkservice/uoms";
 import { DUMMY_UOMS, UOM_COLUMNS, type UomRecord } from "@/app/ui/modules/masters/uom-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

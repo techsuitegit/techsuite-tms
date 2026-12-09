@@ -9,7 +9,7 @@ import {
   formatWindowLabel,
   listDgRestrictionZones,
   type DgRestrictionRecord,
-} from "@/app/ui-services/api/dg-restriction-zones";
+} from "@/app/ui-services/ui-api-linkservice/dg-restriction-zones";
 import { useMdmQueryStore } from "@/app/ui-services/state/mdm-query-store";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { getVendor, patchVendor, sapUpsertVendor } from "@/app/ui-services/api/vendors";
+import { getVendor, patchVendor, sapUpsertVendor } from "@/app/ui-services/ui-api-linkservice/vendors";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_VENDOR,

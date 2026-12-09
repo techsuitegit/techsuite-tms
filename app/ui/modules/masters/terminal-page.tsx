@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listTerminals } from "@/app/ui-services/api/terminals";
+import { listTerminals } from "@/app/ui-services/ui-api-linkservice/terminals";
 import { DUMMY_TERMINALS, TERMINAL_COLUMNS, type TerminalRecord } from "@/app/ui/modules/masters/terminal-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

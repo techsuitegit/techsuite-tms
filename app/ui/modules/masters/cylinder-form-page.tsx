@@ -8,7 +8,7 @@ import {
   getCylinder,
   submitCylinderIfDraft,
   updateCylinder,
-} from "@/app/ui-services/api/cylinders";
+} from "@/app/ui-services/ui-api-linkservice/cylinders";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";
 import {
   EMPTY_CYLINDER,

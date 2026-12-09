@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listHauliers } from "@/app/ui-services/api/hauliers";
+import { listHauliers } from "@/app/ui-services/ui-api-linkservice/hauliers";
 import { DUMMY_HAULIERS, HAULIER_COLUMNS, type HaulierRecord } from "@/app/ui/modules/masters/haulier-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

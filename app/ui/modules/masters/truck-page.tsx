@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { listVehicles } from "@/app/ui-services/api/vehicles";
+import { listVehicles } from "@/app/ui-services/ui-api-linkservice/vehicles";
 import { DUMMY_TRUCKS, TRUCK_COLUMNS, truckCellValue, type TruckRecord } from "@/app/ui/modules/masters/truck-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 

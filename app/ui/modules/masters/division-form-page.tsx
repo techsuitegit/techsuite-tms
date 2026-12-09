@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { MdmClientError } from "@/app/ui-services/api/mdm-http";
+import { MdmClientError } from "@/app/ui-services/ui-api-linkservice/mdm-http";
 import {
   DIVISION_COUNTRIES,
   DIVISION_LANGUAGES,
@@ -24,7 +24,7 @@ import {
   validateDivisionForm,
   type DivisionRecord,
   type ParentLookup,
-} from "@/app/ui-services/api/divisions";
+} from "@/app/ui-services/ui-api-linkservice/divisions";
 import { invalidateDivisionQueries } from "@/app/ui-services/state/mdm-query-store";
 import { canWriteMasters } from "@/app/ui-services/state/mdm-write-access";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";

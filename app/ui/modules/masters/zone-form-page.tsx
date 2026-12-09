@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { MdmClientError } from "@/app/ui-services/api/mdm-http";
+import { MdmClientError } from "@/app/ui-services/ui-api-linkservice/mdm-http";
 import {
   EMPTY_ZONE,
   ZONE_REASONS,
@@ -17,7 +17,7 @@ import {
   updateZone,
   validateZoneForm,
   type ZoneRecord,
-} from "@/app/ui-services/api/zones";
+} from "@/app/ui-services/ui-api-linkservice/zones";
 import { invalidateZoneQueries } from "@/app/ui-services/state/mdm-query-store";
 import { canWriteMasters } from "@/app/ui-services/state/mdm-write-access";
 import { DummyMasterFormLayout } from "@/app/ui/modules/masters/dummy-master-form-layout";

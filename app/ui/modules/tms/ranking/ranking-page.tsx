@@ -12,7 +12,7 @@ import {
   type RankingKpis,
   type RankingQueueItem,
   type RankingRunSummary,
-} from "@/app/ui-services/api/ranking";
+} from "@/app/ui-services/ui-api-linkservice/ranking";
 
 const COLUMNS = [
   { key: "rankPosition", label: "Rank" },

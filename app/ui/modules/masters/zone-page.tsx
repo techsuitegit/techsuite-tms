@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { isForbiddenError, listZones, type ZoneRecord } from "@/app/ui-services/api/zones";
+import { isForbiddenError, listZones, type ZoneRecord } from "@/app/ui-services/ui-api-linkservice/zones";
 import { useMdmQueryStore } from "@/app/ui-services/state/mdm-query-store";
 
 const COLUMNS = [
