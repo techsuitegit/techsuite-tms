@@ -5,7 +5,7 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { listCylinders } from "@/app/ui-services/ui-api-linkservice/cylinders";
-import { CYLINDER_COLUMNS, DUMMY_CYLINDERS, type CylinderRecord } from "@/app/ui/modules/masters/cylinder-data";
+import { CYLINDER_COLUMNS, type CylinderRecord } from "@/app/ui/modules/masters/cylinder-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 
 function StatusToggle({
@@ -70,10 +70,9 @@ export function CylinderPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listCylinders(accessToken);
-      setRows(items.length ? items : DUMMY_CYLINDERS);
+      setRows(await listCylinders(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_CYLINDERS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load cylinders.");
     } finally {
       setLoading(false);

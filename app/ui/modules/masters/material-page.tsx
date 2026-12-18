@@ -6,7 +6,6 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 import { useAuthStore } from "@/app/store/auth-store";
 import { listMaterials } from "@/app/ui-services/ui-api-linkservice/materials";
 import {
-  DUMMY_MATERIALS,
   MATERIAL_COLUMNS,
   type MaterialRecord,
 } from "@/app/ui/modules/masters/material-data";
@@ -74,10 +73,9 @@ export function MaterialPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listMaterials(accessToken);
-      setRows(items.length ? items : DUMMY_MATERIALS);
+      setRows(await listMaterials(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_MATERIALS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load materials.");
     } finally {
       setLoading(false);

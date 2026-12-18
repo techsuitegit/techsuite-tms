@@ -5,7 +5,7 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { listUoms } from "@/app/ui-services/ui-api-linkservice/uoms";
-import { DUMMY_UOMS, UOM_COLUMNS, type UomRecord } from "@/app/ui/modules/masters/uom-data";
+import { UOM_COLUMNS, type UomRecord } from "@/app/ui/modules/masters/uom-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 
 function StatusToggle({
@@ -70,10 +70,9 @@ export function UomPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listUoms(accessToken);
-      setRows(items.length ? items : DUMMY_UOMS);
+      setRows(await listUoms(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_UOMS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load UOM.");
     } finally {
       setLoading(false);

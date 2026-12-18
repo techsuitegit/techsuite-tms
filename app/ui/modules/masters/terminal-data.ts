@@ -26,6 +26,33 @@ export type TerminalRecord = {
   externalId: string;
 };
 
+export const EMPTY_TERMINAL: Omit<TerminalRecord, "id"> = {
+  code: "",
+  name: "",
+  ownership: "OWN",
+  shippingPointCode: "",
+  vendorCode: "",
+  isParent: "No",
+  address: "",
+  countryName: "",
+  stateName: "",
+  cityName: "",
+  pincode: "",
+  latitude: "",
+  longitude: "",
+  productsAvailable: "",
+  rackPriceRef: "",
+  freightToSp: "",
+  hazmatClass: "",
+  validFrom: new Date().toISOString().slice(0, 10),
+  validTo: "",
+  reason: "New record",
+  changeNote: "",
+  status: "DRAFT",
+  versionNo: "1",
+  externalId: "",
+};
+
 export const TERMINAL_COLUMNS = [
   { key: "code", label: "Code" },
   { key: "name", label: "Name" },

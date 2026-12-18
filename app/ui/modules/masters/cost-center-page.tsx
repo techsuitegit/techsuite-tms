@@ -7,7 +7,6 @@ import { useAuthStore } from "@/app/store/auth-store";
 import { listCostCentres } from "@/app/ui-services/ui-api-linkservice/cost-centres";
 import {
   COST_CENTER_COLUMNS,
-  DUMMY_COST_CENTERS,
   type CostCenterRecord,
 } from "@/app/ui/modules/masters/cost-center-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
@@ -82,10 +81,9 @@ export function CostCenterPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listCostCentres(accessToken);
-      setRows(items.length ? items : DUMMY_COST_CENTERS);
+      setRows(await listCostCentres(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_COST_CENTERS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load cost centres.");
     } finally {
       setLoading(false);

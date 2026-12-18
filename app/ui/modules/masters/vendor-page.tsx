@@ -6,7 +6,6 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 import { useAuthStore } from "@/app/store/auth-store";
 import { listVendors } from "@/app/ui-services/ui-api-linkservice/vendors";
 import {
-  DUMMY_VENDORS,
   VENDOR_COLUMNS,
   type VendorRecord,
 } from "@/app/ui/modules/masters/vendor-data";
@@ -75,10 +74,9 @@ export function VendorPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listVendors(accessToken);
-      setRows(items.length ? items : DUMMY_VENDORS);
+      setRows(await listVendors(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_VENDORS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load vendors.");
     } finally {
       setLoading(false);

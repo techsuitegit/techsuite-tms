@@ -1,11 +1,11 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { listTerminals } from "@/app/ui-services/ui-api-linkservice/terminals";
-import { DUMMY_TERMINALS, TERMINAL_COLUMNS, type TerminalRecord } from "@/app/ui/modules/masters/terminal-data";
+import { TERMINAL_COLUMNS, type TerminalRecord } from "@/app/ui/modules/masters/terminal-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 
 function StatusToggle({
@@ -70,10 +70,9 @@ export function TerminalPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listTerminals(accessToken);
-      setRows(items.length ? items : DUMMY_TERMINALS);
+      setRows(await listTerminals(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_TERMINALS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load terminals.");
     } finally {
       setLoading(false);
@@ -161,6 +160,10 @@ export function TerminalPage() {
             <Search size={14} />
             Search
           </button>
+          <a href="/masters/terminal/create" className="app-btn-primary py-1.5">
+            <Plus size={15} />
+            Create
+          </a>
         </form>
 
         {error ? (

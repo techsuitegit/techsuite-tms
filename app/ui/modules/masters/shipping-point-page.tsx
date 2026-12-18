@@ -5,7 +5,6 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 
 import { useAuthStore } from "@/app/store/auth-store";
 import {
-  DUMMY_SHIPPING_POINTS,
   SHIPPING_POINT_COLUMNS,
   type ShippingPointRecord,
 } from "@/app/ui/modules/masters/shipping-point-data";
@@ -43,6 +42,7 @@ function StatusToggle({
 }
 
 function cellValue(row: ShippingPointRecord, key: (typeof SHIPPING_POINT_COLUMNS)[number]["key"]) {
+  if (key === "divisionName") return row.divisionName || row.divisionId;
   return row[key];
 }
 
@@ -74,10 +74,9 @@ export function ShippingPointPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listShippingPoints(accessToken);
-      setRows(items.length ? items : DUMMY_SHIPPING_POINTS);
+      setRows(await listShippingPoints(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_SHIPPING_POINTS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load shipping points.");
     } finally {
       setLoading(false);

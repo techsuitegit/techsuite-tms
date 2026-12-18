@@ -5,7 +5,7 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { listStorageTanks } from "@/app/ui-services/ui-api-linkservice/storage-tanks";
-import { DUMMY_STORAGE_TANKS, STORAGE_TANK_COLUMNS, type StorageTankRecord } from "@/app/ui/modules/masters/storage-tank-data";
+import { STORAGE_TANK_COLUMNS, type StorageTankRecord } from "@/app/ui/modules/masters/storage-tank-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 
 function StatusToggle({
@@ -70,10 +70,9 @@ export function StorageTankPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listStorageTanks(accessToken);
-      setRows(items.length ? items : DUMMY_STORAGE_TANKS);
+      setRows(await listStorageTanks(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_STORAGE_TANKS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load storage tanks.");
     } finally {
       setLoading(false);

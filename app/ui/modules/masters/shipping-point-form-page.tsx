@@ -4,21 +4,23 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/app/store/auth-store";
-import { createDivision, listDivisions, type DivisionRecord } from "@/app/ui-services/ui-api-linkservice/divisions";
+import {
+  listPublishedDivisions,
+  type DivisionRecord,
+} from "@/app/ui-services/ui-api-linkservice/divisions";
 import {
   approveShippingPoint,
   createShippingPoint,
   getShippingPoint,
   rejectShippingPoint,
   submitShippingPoint,
+  submitShippingPointIfDraft,
   updateShippingPoint,
 } from "@/app/ui-services/ui-api-linkservice/shipping-points";
 import {
   EMPTY_SHIPPING_POINT,
   type ShippingPointRecord,
 } from "@/app/ui/modules/masters/shipping-point-data";
-import { masterStatusLabel } from "@/app/ui/modules/masters/master-status";
-
 const LIST_HREF = "/masters/shipping-point";
 
 const TABS = [
@@ -49,9 +51,8 @@ const TAB_FIELDS: Record<TabId, FieldConfig[]> = {
   general: [
     { key: "code", label: "Code", required: true, placeholder: "SP-1006" },
     { key: "name", label: "Name", required: true, placeholder: "Terminal name" },
-    { key: "divisionId", label: "DivisionID", required: true, placeholder: "Create a division below" },
+    { key: "divisionId", label: "Division", required: true, type: "select" },
     { key: "type", label: "Type", type: "select", options: ["BULK_PLANT", "TERMINAL_RACK", "YARD", "CYLINDER_DEPOT"] },
-    { key: "status", label: "Status" },
   ],
   location: [
     { key: "address", label: "Address", required: true, placeholder: "Manali, Chennai", wide: true },
@@ -130,17 +131,12 @@ export function ShippingPointFormPage({ mode, recordId }: ShippingPointFormPageP
   const [loading, setLoading] = useState(mode !== "create");
   const [error, setError] = useState<string | null>(null);
   const [divisions, setDivisions] = useState<DivisionRecord[]>([]);
-  const [divisionCode, setDivisionCode] = useState("");
-  const [divisionName, setDivisionName] = useState("");
-  const [creatingDivision, setCreatingDivision] = useState(false);
   const readOnly = mode === "view";
 
   useEffect(() => {
     setTab("general");
     setError(null);
     setBusy(false);
-    setDivisionCode("");
-    setDivisionName("");
     if (mode === "create") {
       setForm(newCreateForm());
       setLoading(false);
@@ -177,7 +173,7 @@ export function ShippingPointFormPage({ mode, recordId }: ShippingPointFormPageP
   useEffect(() => {
     if (!accessToken) return;
     let cancelled = false;
-    void listDivisions(accessToken)
+    void listPublishedDivisions(accessToken)
       .then((items) => {
         if (!cancelled) setDivisions(items);
       })
@@ -192,35 +188,6 @@ export function ShippingPointFormPage({ mode, recordId }: ShippingPointFormPageP
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     if (readOnly) return;
     setForm((current) => ({ ...current, [key]: value }));
-  }
-
-  async function onCreateDivision() {
-    if (readOnly || creatingDivision) return;
-    if (!accessToken) {
-      setError("Sign in is required to create a division.");
-      return;
-    }
-    if (!divisionCode.trim() || !divisionName.trim()) {
-      setTab("general");
-      setError("Division code and name are required.");
-      return;
-    }
-    setError(null);
-    setCreatingDivision(true);
-    try {
-      const created = await createDivision(accessToken, divisionCode.trim(), divisionName.trim());
-      setDivisions((current) => {
-        const without = current.filter((item) => item.id !== created.id);
-        return [created, ...without];
-      });
-      set("divisionId", created.id);
-      setDivisionCode("");
-      setDivisionName("");
-    } catch (createError) {
-      setError(createError instanceof Error ? createError.message : "Unable to create division.");
-    } finally {
-      setCreatingDivision(false);
-    }
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -247,7 +214,10 @@ export function ShippingPointFormPage({ mode, recordId }: ShippingPointFormPageP
       if (mode === "edit" && recordId) {
         await updateShippingPoint(accessToken, recordId, values);
       } else {
-        await createShippingPoint(accessToken, values);
+        const createdId = await createShippingPoint(accessToken, values);
+        if (createdId) {
+          await submitShippingPointIfDraft(accessToken, createdId, values.reason || "New record");
+        }
       }
       window.location.assign(LIST_HREF);
     } catch (saveError) {
@@ -342,60 +312,39 @@ export function ShippingPointFormPage({ mode, recordId }: ShippingPointFormPageP
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {TAB_FIELDS[tab].map((field) => {
-                  const value = field.key === "status" ? masterStatusLabel(form.status) : form[field.key];
-                  const fieldDisabled = readOnly || field.key === "status";
+                  const value = form[field.key];
+                  const fieldDisabled = readOnly;
                   if (field.key === "divisionId") {
+                    const selected = divisions.find((item) => item.id === form.divisionId);
+                    const fallbackLabel = form.divisionName.trim() || "Selected division";
                     return (
-                      <div key={field.key} className="sm:col-span-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <Field label="DivisionID" wide>
-                          <input
-                            className={fieldClass}
-                            list="shipping-point-division-ids"
-                            value={form.divisionId}
-                            onChange={(event) => set("divisionId", event.target.value)}
-                            placeholder="Type a division UUID or pick one"
-                            required={field.required}
-                            disabled={fieldDisabled}
-                          />
-                          <datalist id="shipping-point-division-ids">
-                            {divisions.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.code} — {item.name}
-                              </option>
-                            ))}
-                          </datalist>
-                        </Field>
-                        {readOnly ? null : (
-                          <>
-                            <Field label="New division code">
-                              <input
-                                className={fieldClass}
-                                value={divisionCode}
-                                onChange={(event) => setDivisionCode(event.target.value)}
-                                placeholder="DIV-WEST"
-                              />
-                            </Field>
-                            <Field label="New division name">
-                              <input
-                                className={fieldClass}
-                                value={divisionName}
-                                onChange={(event) => setDivisionName(event.target.value)}
-                                placeholder="West Division"
-                              />
-                            </Field>
-                            <div className="sm:col-span-2">
-                              <button
-                                type="button"
-                                className="app-btn-secondary py-1.5"
-                                onClick={() => void onCreateDivision()}
-                                disabled={creatingDivision}
-                              >
-                                {creatingDivision ? "Creating division…" : "Create division ID"}
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
+                      <Field key={field.key} label="Division" wide>
+                        <select
+                          className={fieldClass}
+                          value={form.divisionId}
+                          onChange={(event) => {
+                            const nextId = event.target.value;
+                            const match = divisions.find((item) => item.id === nextId);
+                            setForm((current) => ({
+                              ...current,
+                              divisionId: nextId,
+                              divisionName: match?.name ?? "",
+                            }));
+                          }}
+                          required={field.required}
+                          disabled={fieldDisabled}
+                        >
+                          <option value="">Select a division</option>
+                          {!selected && form.divisionId ? (
+                            <option value={form.divisionId}>{fallbackLabel}</option>
+                          ) : null}
+                          {divisions.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
                     );
                   }
                   if (field.type === "textarea") {

@@ -51,6 +51,10 @@ export function mapShippingPoint(item: Record<string, unknown>): ShippingPointRe
     code: textValue(item.code),
     name: textValue(item.name),
     divisionId: textValue(item.divisionId),
+    divisionName:
+      textValue(item.divisionName) ||
+      textValue(item.divisionCode) ||
+      textValue(item.divisionId),
     type: textValue(item.type),
     address: textValue(item.address),
     latitude: textValue(item.latitude),

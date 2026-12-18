@@ -5,7 +5,7 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { listHauliers } from "@/app/ui-services/ui-api-linkservice/hauliers";
-import { DUMMY_HAULIERS, HAULIER_COLUMNS, type HaulierRecord } from "@/app/ui/modules/masters/haulier-data";
+import { HAULIER_COLUMNS, type HaulierRecord } from "@/app/ui/modules/masters/haulier-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 
 function StatusToggle({
@@ -70,10 +70,9 @@ export function HaulierPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listHauliers(accessToken);
-      setRows(items.length ? items : DUMMY_HAULIERS);
+      setRows(await listHauliers(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_HAULIERS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load hauliers.");
     } finally {
       setLoading(false);

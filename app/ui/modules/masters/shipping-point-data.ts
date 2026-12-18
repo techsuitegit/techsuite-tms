@@ -2,7 +2,10 @@ export type ShippingPointRecord = {
   id: string;
   code: string;
   name: string;
+  /** Hidden FK sent to API/DB; not shown in the UI. */
   divisionId: string;
+  /** Display label linked to divisionId. */
+  divisionName: string;
   type: string;
   address: string;
   latitude: string;
@@ -31,6 +34,7 @@ export const EMPTY_SHIPPING_POINT: Omit<ShippingPointRecord, "id"> = {
   code: "",
   name: "",
   divisionId: "",
+  divisionName: "",
   type: "BULK_PLANT",
   address: "",
   latitude: "",
@@ -58,7 +62,7 @@ export const EMPTY_SHIPPING_POINT: Omit<ShippingPointRecord, "id"> = {
 export const SHIPPING_POINT_COLUMNS = [
   { key: "code", label: "Code" },
   { key: "name", label: "Name" },
-  { key: "divisionId", label: "DivisionID" },
+  { key: "divisionName", label: "Division" },
   { key: "type", label: "Type" },
   { key: "address", label: "Address" },
   { key: "latitude", label: "Latitude" },
@@ -441,5 +445,6 @@ const SEEDS: ShippingPointSeed[] = [
 
 export const DUMMY_SHIPPING_POINTS: ShippingPointRecord[] = SEEDS.map((seed) => ({
   ...seed,
+  divisionName: seed.divisionId,
   address: seed.address ?? seed.name,
 }));

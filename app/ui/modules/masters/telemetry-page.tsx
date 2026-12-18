@@ -6,7 +6,6 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 import { useAuthStore } from "@/app/store/auth-store";
 import { listTelemetry } from "@/app/ui-services/ui-api-linkservice/telemetry";
 import {
-  DUMMY_TELEMETRY,
   TELEMETRY_COLUMNS,
   type TelemetryRecord,
 } from "@/app/ui/modules/masters/telemetry-data";
@@ -74,10 +73,9 @@ export function TelemetryPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listTelemetry(accessToken);
-      setRows(items.length ? items : DUMMY_TELEMETRY);
+      setRows(await listTelemetry(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_TELEMETRY);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load telemetry.");
     } finally {
       setLoading(false);

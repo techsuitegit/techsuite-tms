@@ -5,7 +5,7 @@ import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useSt
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { listVehicles } from "@/app/ui-services/ui-api-linkservice/vehicles";
-import { DUMMY_TRUCKS, TRUCK_COLUMNS, truckCellValue, type TruckRecord } from "@/app/ui/modules/masters/truck-data";
+import { TRUCK_COLUMNS, truckCellValue, type TruckRecord } from "@/app/ui/modules/masters/truck-data";
 import { useLocalActiveStatus } from "@/app/ui/modules/masters/master-status";
 
 function StatusToggle({
@@ -66,10 +66,9 @@ export function TruckPage() {
     setLoading(true);
     setError(null);
     try {
-      const items = await listVehicles(accessToken);
-      setRows(items.length ? items : DUMMY_TRUCKS);
+      setRows(await listVehicles(accessToken));
     } catch (loadError) {
-      setRows(DUMMY_TRUCKS);
+      setRows([]);
       setError(loadError instanceof Error ? loadError.message : "Unable to load trucks.");
     } finally {
       setLoading(false);

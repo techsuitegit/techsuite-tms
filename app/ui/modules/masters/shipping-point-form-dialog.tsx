@@ -43,7 +43,6 @@ const TAB_FIELDS: Record<TabId, FieldConfig[]> = {
       type: "select",
       options: ["Terminal", "Hub", "Depot", "Plant", "Rack", "Yard", "Transfer"],
     },
-    { key: "status", label: "Status", type: "select", options: ["Active", "Inactive"] },
   ],
   location: [
     { key: "latitude", label: "Latitude", placeholder: "52.2681" },
