@@ -1,17 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/auth-store";
 import { formatDateLabel } from "@/app/ui/modules/tms/ranking/ranking-data";
 import {
   fetchRankingQueue,
-  runRanking,
-  type RankingKpis,
   type RankingQueueItem,
-  type RankingRunSummary,
 } from "@/app/ui-services/ui-api-linkservice/ranking";
 
 const COLUMNS = [
@@ -27,24 +23,12 @@ const COLUMNS = [
   { key: "rankSource", label: "Source" },
 ] as const;
 
-function Kpi({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-[color:var(--enterprise-border)] bg-white/70 px-3 py-2">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--chrome-muted)]">{label}</p>
-      <p className="mt-1 text-lg font-bold text-[var(--sidebar-text)]">{value}</p>
-    </div>
-  );
-}
-
 export function RankingPage() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const [rows, setRows] = useState<RankingQueueItem[]>([]);
-  const [kpis, setKpis] = useState<RankingKpis | null>(null);
-  const [run, setRun] = useState<RankingRunSummary | null>(null);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
@@ -52,8 +36,6 @@ export function RankingPage() {
   const loadQueue = useCallback(async () => {
     if (!accessToken) {
       setRows([]);
-      setKpis(null);
-      setRun(null);
       setTotal(0);
       setError("Sign in is required to load ranking.");
       setLoading(false);
@@ -64,8 +46,6 @@ export function RankingPage() {
     try {
       const result = await fetchRankingQueue(accessToken);
       setRows(result.items);
-      setKpis(result.kpis);
-      setRun(result.run);
       setTotal(result.total);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load ranking queue.");
@@ -105,20 +85,6 @@ export function RankingPage() {
     setAppliedQuery(searchInput);
   }
 
-  async function onRunRanking() {
-    if (!accessToken || running) return;
-    setRunning(true);
-    setError(null);
-    try {
-      await runRanking(accessToken, "ON_DEMAND");
-      await loadQueue();
-    } catch (runError) {
-      setError(runError instanceof Error ? runError.message : "Unable to run ranking.");
-    } finally {
-      setRunning(false);
-    }
-  }
-
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <section className="app-surface-card flex min-h-0 flex-1 flex-col overflow-hidden p-0">
@@ -151,48 +117,11 @@ export function RankingPage() {
             <Search size={14} />
             Search
           </button>
-          <button
-            type="button"
-            className="app-btn-secondary py-1.5"
-            onClick={() => void loadQueue()}
-            disabled={loading || running}
-          >
-            <RefreshCw size={14} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            className="app-btn-primary py-1.5"
-            onClick={() => void onRunRanking()}
-            disabled={loading || running || !accessToken}
-          >
-            {running ? "Running…" : "Run ranking"}
-          </button>
-          <Link href="/masters/ranking-weight-sets" className="app-btn-secondary py-1.5">
-            Weight sets
-          </Link>
+          <a href="/operations/ranking/create" className="app-btn-primary py-1.5">
+            <Plus size={15} />
+            Create
+          </a>
         </form>
-
-        <div className="grid shrink-0 gap-2 border-b border-[color:var(--enterprise-border)] px-3 py-2 sm:grid-cols-2 lg:grid-cols-4">
-          <Kpi label="Pool size" value={String(kpis?.poolSize ?? "—")} />
-          <Kpi
-            label="Total demand"
-            value={
-              kpis
-                ? `${kpis.totalDemand}${kpis.totalDemandUomCode ? ` ${kpis.totalDemandUomCode}` : ""}`
-                : "—"
-            }
-          />
-          <Kpi label="Excluded (flagged)" value={String(kpis?.excludedFlagged ?? "—")} />
-          <Kpi
-            label="Latest run"
-            value={
-              run
-                ? `${run.status} · ${run.orderingStrategy || "—"}${run.finishedAt ? ` · ${formatDateLabel(run.finishedAt)}` : ""}`
-                : "No completed run"
-            }
-          />
-        </div>
 
         {error ? (
           <p className="shrink-0 border-b border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
@@ -219,7 +148,7 @@ export function RankingPage() {
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={COLUMNS.length} className="px-4 py-10 text-center text-sm text-[var(--chrome-muted)]">
-                    No ranked orders yet. Run ranking once the qualification pool is ready.
+                    No ranked orders match this filter.
                   </td>
                 </tr>
               ) : (

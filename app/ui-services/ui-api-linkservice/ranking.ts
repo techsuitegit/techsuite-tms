@@ -45,6 +45,12 @@ export type RankingQueueItem = {
   rankSource: string;
   orderValue: number | string;
   qualifiedQty: number | string;
+  riskScore: number | string;
+  valueScore: number | string;
+  sizeScore: number | string;
+  classScore: number | string;
+  windowScore: number | string;
+  classSource: string;
 };
 
 export type RankingKpis = {
@@ -54,6 +60,7 @@ export type RankingKpis = {
   excludedFlagged: number | string;
   excludedCannotEvaluate: number | string;
   fallbackClassUsed: number | string;
+  fleetCapacityIndicator: string;
 };
 
 export type RankingRunSummary = {
@@ -105,6 +112,13 @@ function mapWeightSet(item: Record<string, unknown>): RankingWeightSet {
   };
 }
 
+function scorePart(item: Record<string, unknown>, key: string) {
+  const components = asRecord(item.components);
+  const raw = components?.[key] ?? item[`${key}Score`];
+  if (raw == null || raw === "") return "";
+  return textValue(raw) || Number(raw);
+}
+
 function mapQueueItem(item: Record<string, unknown>): RankingQueueItem {
   return {
     orderId: textValue(item.orderId),
@@ -121,6 +135,12 @@ function mapQueueItem(item: Record<string, unknown>): RankingQueueItem {
     rankSource: textValue(item.rankSource),
     orderValue: textValue(item.orderValue) || Number(item.orderValue ?? 0),
     qualifiedQty: textValue(item.qualifiedQty) || Number(item.qualifiedQty ?? 0),
+    riskScore: scorePart(item, "risk"),
+    valueScore: scorePart(item, "value"),
+    sizeScore: scorePart(item, "size"),
+    classScore: scorePart(item, "class"),
+    windowScore: scorePart(item, "window"),
+    classSource: textValue(item.classSource),
   };
 }
 
@@ -146,6 +166,7 @@ function mapKpis(item: Record<string, unknown> | null): RankingKpis {
     excludedCannotEvaluate:
       textValue(item?.excludedCannotEvaluate) || Number(item?.excludedCannotEvaluate ?? 0),
     fallbackClassUsed: textValue(item?.fallbackClassUsed) || Number(item?.fallbackClassUsed ?? 0),
+    fleetCapacityIndicator: textValue(item?.fleetCapacityIndicator),
   };
 }
 

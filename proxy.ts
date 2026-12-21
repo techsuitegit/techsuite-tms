@@ -30,6 +30,8 @@ export const config = {
     "/dashboard/:path*",
     "/map-pointers/:path*",
     "/masters/:path*",
+    "/operations/:path*",
+    "/tms/:path*",
     "/api/:path*",
   ],
 };
